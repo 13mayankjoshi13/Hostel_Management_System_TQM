@@ -1,4 +1,4 @@
-"""Admin roll call: mark Present / Absent for each allocated student."""
+"""Warden/admin roll call: mark Present / Absent for each allocated student."""
 import tkinter as tk
 from datetime import date
 from tkinter import ttk, messagebox, filedialog
@@ -74,7 +74,7 @@ class AttendanceScreen(tk.Frame):
         self.btn_absent = ttk.Button(self.buttons, text="Mark Absent", style="Secondary.TButton",
                                      command=lambda: self.mark("Absent"))
         self.view_only_notice = tk.Label(self.buttons,
-                                         text="View-only mode: Only Administrator & Super Admin can mark attendance.",
+                                         text="View-only mode: only Warden, Administrator & Super Admin can mark attendance.",
                                          bg=COLORS["surface"], fg=COLORS["text_tertiary"], font=fonts["small"])
 
     def _build_report(self, wrapper, fonts):
@@ -135,8 +135,11 @@ class AttendanceScreen(tk.Frame):
             handle_unexpected_error("Attendance", "export_report_ui", e)
 
     def mark(self, status):
-        if session.get_role() not in session.ADMIN_ROLES:
-            messagebox.showerror("Permission Denied", "Only Administrator and Super Admin can mark attendance.")
+        if session.get_role() not in session.WARDEN_ROLES:
+            messagebox.showerror("Permission Denied", "Only Warden, Administrator and Super Admin can mark attendance.")
+            return
+        if session.get_role() in attendance_service.SAME_DAY_ROLES and self.date_var.get().strip() != date.today().isoformat():
+            messagebox.showerror("Attendance", "Wardens and administrators can mark or change attendance for today only.")
             return
         selected = self.tree.selection()
         if not selected:
@@ -151,8 +154,8 @@ class AttendanceScreen(tk.Frame):
             handle_unexpected_error("Attendance", "mark_attendance_ui", e)
 
     def refresh(self):
-        self.report_tab.state(["!disabled"] if session.get_role() in session.ADMIN_ROLES else ["disabled"])
-        is_admin = session.get_role() in session.ADMIN_ROLES
+        self.report_tab.state(["!disabled"] if session.get_role() in session.WARDEN_ROLES else ["disabled"])
+        is_admin = session.get_role() in session.WARDEN_ROLES
         if is_admin:
             self.view_only_notice.pack_forget()
             self.btn_present.pack(side="left", padx=(0, 8))

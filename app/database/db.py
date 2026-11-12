@@ -371,6 +371,17 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS staff_shifts (
+            shift_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            role TEXT NOT NULL,
+            username TEXT NOT NULL,
+            started_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+            ended_at TEXT,
+            handover TEXT
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS gate_log (
             gate_id INTEGER PRIMARY KEY AUTOINCREMENT,
             student_id INTEGER NOT NULL,

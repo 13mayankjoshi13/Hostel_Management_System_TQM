@@ -518,6 +518,47 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
                             "VALUES (?, 'Out', datetime('now', '-26 hours'), 0, 'security_staff')", (girl_student_id,))
                 cur.execute("INSERT INTO gate_log (student_id, direction, logged_at, late, logged_by) "
                             "VALUES (?, 'In', datetime('now', '-25 hours'), 1, 'security_staff')", (girl_student_id,))
+        cur.execute("SELECT COUNT(*) AS n FROM staff_log")
+        if cur.fetchone()[0] == 0:
+            entries = {
+                "Mess Staff": ("mess_staff", [
+                    ("Stock shortage", "Cooking oil down to one can, reorder before Friday.", "Open", 2),
+                    ("Meal delayed", "Dinner served 20 minutes late, gas cylinder swapped mid-service.", "Done", 26),
+                    ("Hygiene check", "Kitchen floor and utensils checked, all clear.", "Done", 30),
+                    ("Food wastage", "About 6 kg of rice left after lunch, portion size to be reduced.", "Open", 5)]),
+                "Maintenance Staff": ("maintenance_staff", [
+                    ("Parts needed", "Block A second-floor tap washers needed, ordered from vendor.", "Open", 3),
+                    ("Safety hazard", "Loose wiring near B-wing staircase, taped off until repair.", "Open", 6),
+                    ("Scheduled repair", "Ceiling fan in A104 replaced.", "Done", 28),
+                    ("Vendor call", "Plumber confirmed visit for tomorrow morning.", "Done", 24)]),
+                "Security Staff": ("security_staff", [
+                    ("Patrol round", "Night patrol of both blocks completed, nothing to report.", "Done", 27),
+                    ("Lost and found", "Black water bottle found near the main gate, kept at the desk.", "Open", 4),
+                    ("Gate fault", "Side gate latch is stiff, maintenance informed.", "Open", 8),
+                    ("Suspicious activity", "Unknown bike parked outside Block B for two hours, moved on.", "Done", 22)]),
+                "Housekeeping Staff": ("housekeeping_staff", [
+                    ("Supplies low", "Floor cleaner and garbage bags running low.", "Open", 3),
+                    ("Deep clean", "Block B washrooms deep cleaned.", "Done", 25),
+                    ("Pest report", "Ants reported in the A-block corridor, spray scheduled.", "Open", 7),
+                    ("Garbage pickup", "Municipal van missed the morning pickup, collected in the evening.", "Done", 20)]),
+            }
+            for role, (user, rows) in entries.items():
+                for kind, details, status, hours_ago in rows:
+                    cur.execute("INSERT INTO staff_log (role, kind, details, status, created_by, created_at, done_at) "
+                                "VALUES (?, ?, ?, ?, ?, datetime('now', ?), "
+                                "CASE WHEN ? = 'Done' THEN datetime('now', ?) END)",
+                                (role, kind, details, status, user, f"-{hours_ago} hours", status, f"-{max(hours_ago - 1, 0)} hours"))
+        cur.execute("SELECT COUNT(*) AS n FROM staff_shifts")
+        if cur.fetchone()[0] == 0:
+            for role, user in (("Mess Staff", "mess_staff"), ("Maintenance Staff", "maintenance_staff"),
+                               ("Security Staff", "security_staff"), ("Housekeeping Staff", "housekeeping_staff")):
+                for days, start, end, note in ((3, "06:00", "14:00", "All routine work done."),
+                                               (2, "06:00", "14:00", "Open items carried over to next shift."),
+                                               (1, "06:00", "14:00", "Handed over pending requests.")):
+                    day = f"-{days} days"
+                    cur.execute("INSERT INTO staff_shifts (role, username, started_at, ended_at, handover) VALUES "
+                                "(?, ?, date('now', 'localtime', ?) || ' ' || ?, date('now', 'localtime', ?) || ' ' || ?, ?)",
+                                (role, user, day, start + ":00", day, end + ":00", note))
         conn.commit()
 
         # 11. University Emergency Contacts & Gmail

@@ -280,3 +280,23 @@ timestamp,user_id,role,module,action,record_id,result,description
 2026-11-04T06:33:41,u,Housekeeping Staff,ShiftLog,Add,Supplies low,Success,Entry added.
 2026-11-04T14:33:36,student,Student,Auth,Login,65,Success,'student' logged in.
 2026-11-04T14:34:16,student,Student,Auth,Logout,student,Success,'student' logged out.
+2026-11-04T14:36:13,hostel_staff,Staff,Auth,Login,63,Success,'hostel_staff' logged in.
+2026-11-04T14:38:03,hostel_staff,Staff,Auth,Logout,hostel_staff,Success,'hostel_staff' logged out.
+2026-11-04T14:38:28,system_admin,Super Admin,Auth,LoginWrongPanel,68,Failure,'maintenance_staff' (Maintenance Staff) tried the Student login.
+2026-11-04T14:38:37,maintenance_staff,Maintenance Staff,Auth,Login,68,Success,'maintenance_staff' logged in.
+2026-11-04T14:39:58,maintenance_staff,Maintenance Staff,Auth,Logout,maintenance_staff,Success,'maintenance_staff' logged out.
+2026-11-04T14:40:17,security_staff,Security Staff,Auth,Login,69,Success,'security_staff' logged in.
+2026-11-04T14:40:46,security_staff,Security Staff,Auth,Logout,security_staff,Success,'security_staff' logged out.
+2026-11-04T15:19:40,hostel_admin,Administrator,Auth,Login,62,Success,'hostel_admin' logged in.
+2026-11-04T15:20:29,hostel_admin,Administrator,Auth,Logout,hostel_admin,Success,'hostel_admin' logged out.
+2026-11-04T15:20:38,system_admin,Super Admin,Auth,LoginFailed,1,Failure,Wrong password for 'admin'.
+2026-11-04T15:20:55,system_admin,Super Admin,Auth,LoginFailed,unknown,Failure,Login attempt with a username that does not exist.
+2026-11-04T15:21:06,superadmin,Super Admin,Auth,Login,61,Success,'superadmin' logged in.
+2026-11-04T15:21:18,superadmin,Super Admin,Auth,Logout,superadmin,Success,'superadmin' logged out.
+2026-11-04T15:47:09,student,Student,Auth,Login,65,Success,'student' logged in.
+2026-11-04T15:48:26,student,Student,Auth,Logout,student,Success,'student' logged out.
+2026-11-04T15:48:30,hostel_admin,Administrator,Auth,Login,62,Success,'hostel_admin' logged in.
+2026-11-04T15:50:54,hostel_admin,Administrator,Auth,Logout,hostel_admin,Success,'hostel_admin' logged out.
+2026-11-04T15:51:06,system_admin,Super Admin,Auth,LoginFailed,unknown,Failure,Login attempt with a username that does not exist.
+2026-11-04T15:51:17,superadmin,Super Admin,Auth,Login,61,Success,'superadmin' logged in.
+2026-11-04T15:52:12,superadmin,Super Admin,Auth,Logout,superadmin,Success,'superadmin' logged out.

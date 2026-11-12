@@ -1,4 +1,4 @@
-"""Hostel roll call: admins mark Present/Absent; approved leave shows as Leave."""
+"""Hostel roll call: wardens and admins mark Present/Absent; approved leave shows as Leave."""
 import csv
 from datetime import date, datetime, timedelta
 
@@ -6,6 +6,9 @@ from app.database.db import get_connection
 from app.utils import session
 from app.utils.logging_service import log_audit
 from app.utils.validation import ATTENDANCE_STATUSES, ValidationError, validate_record_id
+
+
+SAME_DAY_ROLES = ("Warden", "Administrator")
 
 
 def _clean_date(value) -> str:
@@ -25,9 +28,11 @@ def _on_leave(cur, student_id: int, day: str) -> bool:
 
 
 def mark_attendance(student_id: int, day: str, status: str) -> None:
-    session.require_roles(session.ADMIN_ROLES, "mark attendance")
+    session.require_roles(session.WARDEN_ROLES, "mark attendance")
     student_id = validate_record_id(student_id, "Select a student first.")
     day = _clean_date(day)
+    if session.get_role() in SAME_DAY_ROLES and day != date.today().isoformat():
+        raise ValidationError("Wardens and administrators can mark or change attendance for today only.")
     if status not in ATTENDANCE_STATUSES:
         raise ValidationError("Attendance must be Present or Absent.")
     conn = get_connection()
@@ -48,7 +53,7 @@ def mark_attendance(student_id: int, day: str, status: str) -> None:
 
 def get_roster(day: str) -> list:
     """Every student with an active room and their status for the day."""
-    session.require_roles(session.ADMIN_ROLES, "view the attendance roster")
+    session.require_roles(session.WARDEN_ROLES, "view the attendance roster")
     return _roster(day)
 
 
@@ -125,7 +130,7 @@ def _month_bounds(month: str):
 
 def monthly_report(month: str) -> list:
     """Per-student Present / Absent / Leave days and attendance % (Present of Present + Absent) for a month."""
-    session.require_roles(session.ADMIN_ROLES, "view attendance reports")
+    session.require_roles(session.WARDEN_ROLES, "view attendance reports")
     first, last = _month_bounds(month)
     lo, hi = first.isoformat(), last.isoformat()
     conn = get_connection()

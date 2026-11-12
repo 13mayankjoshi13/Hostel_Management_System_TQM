@@ -95,7 +95,7 @@ ROLE_SCREENS = {
     "Maintenance Staff": ["Duty", "ShiftLog"] + _COMMON,
     "Security Staff": ["Duty", "ShiftLog", "Gate", "Visitors"] + _COMMON,
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning"] + _COMMON,
-    "Warden": ["Dashboard", "Students", "Allocation", "Complaints", "Leaves", "Fines", "Notices", "Visitors", "Gate", "Mess", "Cleaning", "ShiftLog"] + _COMMON,
+    "Warden": ["Dashboard", "Students", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Notices", "Visitors", "Gate", "Mess", "Cleaning", "ShiftLog"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Visitors", "Gate", "Mess", "Cleaning", "Notices",
                       "Workers", "Bugs", "Users"] + _COMMON,
     "Super Admin": ["Dashboard", "Students", "Rooms", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Visitors", "Gate", "Mess", "Cleaning", "Notices",
@@ -527,7 +527,7 @@ class MainWindow(tk.Tk):
         self.screens["MyNotices"] = MyNoticesScreen(self.content, self.fonts)
         self.screens["Attendance"] = AttendanceScreen(self.content, self.fonts)
         self.screens["Visitors"] = VisitorScreen(self.content, self.fonts)
-        self.screens["Duty"] = DutyScreen(self.content, self.fonts)
+        self.screens["Duty"] = DutyScreen(self.content, self.fonts, navigate=self.show_screen)
         self.screens["ShiftLog"] = StaffLogScreen(self.content, self.fonts)
         self.screens["Mess"] = MessScreen(self.content, self.fonts)
         self.screens["MyMess"] = MyMessScreen(self.content, self.fonts)

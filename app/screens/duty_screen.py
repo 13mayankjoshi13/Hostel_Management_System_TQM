@@ -16,9 +16,10 @@ _SUBTITLES = {"Mess Staff": "Food complaints and today's mess work.",
 
 
 class DutyScreen(tk.Frame):
-    def __init__(self, parent, fonts):
+    def __init__(self, parent, fonts, navigate=None):
         super().__init__(parent, bg=COLORS["background"])
         self.fonts = fonts
+        self._navigate = navigate or (lambda key: None)
         section_header(self, "My Duty", "Your work queue.", fonts)
         self.kpis = tk.Frame(self, bg=COLORS["background"])
         self.kpis.pack(fill="x", padx=28, pady=(0, 12))
@@ -150,7 +151,8 @@ class DutyScreen(tk.Frame):
         colours = {"orange": (COLORS["orange"], COLORS["orange_soft"]), "info": (COLORS["info"], COLORS["info_soft"]),
                    "success": (COLORS["success"], COLORS["success_soft"]), "pink": (COLORS["pink"], COLORS["pink_soft"]),
                    "accent": (COLORS["accent"], COLORS["accent_soft"])}
-        items = [(label, str(value), icon, *colours[c]) for label, value, icon, c in duty_service.summary()]
+        items = [(label, str(value), icon, *colours[c], lambda k=key: self._navigate(k))
+                 for label, value, icon, c, key in duty_service.summary()]
         kpi_row(self.kpis, items, self.fonts).pack(fill="x")
         if role == "Security Staff":
             self._build_table("out")
