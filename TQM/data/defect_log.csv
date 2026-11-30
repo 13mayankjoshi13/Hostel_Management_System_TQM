@@ -157,3 +157,4 @@ BUG-0001,2026-11-01,Allocation,Functional,Capacity check off by one,Room accepte
 BUG-0001,2026-11-01,Allocation,Functional,Capacity check off by one,Room accepted one more student than its capacity.,High,High,Open,,,,system_admin,
 BUG-0001,2026-11-02,Allocation,Functional,Capacity check off by one,Room accepted one more student than its capacity.,High,High,Open,,,,system_admin,
 BUG-0001,2026-11-02,Allocation,Functional,Capacity check off by one,Room accepted one more student than its capacity.,High,High,Open,,,,system_admin,
+BUG-0001,2026-11-30,Allocation,Functional,Capacity check off by one,Room accepted one more student than its capacity.,High,High,Open,,,,system_admin,
