@@ -17,7 +17,7 @@ class SettingsScreen(tk.Frame):
         self.fonts = fonts
         self._on_change = on_appearance_change or (lambda: None)
         self._tab = "appearance"
-        section_header(self, "Settings", "Appearance, audit log, data download and quality tools.", fonts)
+        section_header(self, "Settings", "Your appearance and the tools that belong to your role.", fonts)
         self.tabs = tk.Frame(self, bg=COLORS["background"])
         self.tabs.pack(fill="x", padx=28, pady=(0, 10))
         self.tab_labels = {}
@@ -25,16 +25,34 @@ class SettingsScreen(tk.Frame):
         self.body.pack(fill="both", expand=True, padx=28, pady=(0, 18))
         self.pages = {"appearance": self._build_appearance()}
         self.quality = None
-        if session.get_role() in session.ADMIN_ROLES:
-            self.pages["timings"] = self._build_timings()
-            self.pages["audit"] = self._build_audit()
-            self.pages["data"] = self._build_data()
-            self.quality = QualityScreen(self.body, fonts)
-            self.pages["quality"] = self.quality
+        self._built_for = None
+        self._build_role_tabs()
+
+
+    _ROLE_TABS = {"Administrator": ("timings", "data"), "Super Admin": ("audit", "quality")}
+
+    def _build_role_tabs(self):
+        role = session.get_role()
+        if self._built_for == role:
+            return
+        self._built_for = role
+        for key in [k for k in self.pages if k != "appearance"]:
+            self.pages.pop(key).destroy()
+        for lbl in self.tab_labels.values():
+            lbl.destroy()
+        self.tab_labels = {}
+        self.quality = None
+        builders = {"timings": self._build_timings, "audit": self._build_audit, "data": self._build_data}
+        for key in self._ROLE_TABS.get(role, ()):
+            if key == "quality":
+                self.quality = QualityScreen(self.body, self.fonts)
+                self.pages["quality"] = self.quality
+            else:
+                self.pages[key] = builders[key]()
         labels = {"appearance": "Appearance", "timings": "Hostel Timings", "audit": "Audit log", "data": "Data download",
                   "quality": "Quality Monitoring"}
         for key in self.pages:
-            lbl = tk.Label(self.tabs, text=labels[key], font=fonts["section_title"], padx=12, pady=5, cursor="hand2")
+            lbl = tk.Label(self.tabs, text=labels[key], font=self.fonts["section_title"], padx=12, pady=5, cursor="hand2")
             lbl.pack(side="left", padx=(0, 6))
             lbl.bind("<Button-1>", lambda e, k=key: self.show_tab(k))
             self.tab_labels[key] = lbl
@@ -225,4 +243,5 @@ class SettingsScreen(tk.Frame):
             self.quality.refresh()
 
     def refresh(self):
+        self._build_role_tabs()
         self._refresh_tab()

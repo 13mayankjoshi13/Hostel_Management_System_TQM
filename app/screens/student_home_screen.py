@@ -301,10 +301,10 @@ class StudentHomeScreen(tk.Frame):
             pay_lbl.bind("<Button-1>", lambda e: self._navigate("MyFines"))
 
         # MY WARDEN
-        body = self._card(grid, "MY WARDEN", 1, 0, on_click=lambda: self._navigate("Contacts"))
+        body = self._card(grid, "MY WARDEN", 1, 0)
         w = data["warden"]
         if w:
-            w_box = tk.Frame(body, bg=COLORS["surface"], cursor="hand2")
+            w_box = tk.Frame(body, bg=COLORS["surface"])
             w_box.pack(fill="x")
             tk.Label(w_box, text=w["name"], bg=COLORS["surface"], fg=COLORS["text_primary"],
                      font=self.fonts["body_bold"]).pack(anchor="w")
@@ -313,14 +313,13 @@ class StudentHomeScreen(tk.Frame):
             if w["office_hours"]:
                 tk.Label(w_box, text=f"Office hours: {w['office_hours']}", bg=COLORS["surface"],
                          fg=COLORS["text_tertiary"], font=self.fonts["label"]).pack(anchor="w")
-            make_clickable(w_box, lambda: self._navigate("Contacts"))
         else:
             self._line(body, "No warden assigned yet. Ask the hostel office." if data["gender"] else
                        "Your gender is not set yet, so a warden cannot be shown. Ask the hostel office.",
                        fg=COLORS["text_tertiary"], wrap=330)
 
         # UPCOMING EVENTS
-        body = self._card(grid, "UPCOMING EVENTS", 1, 1, on_click=lambda: self._navigate("Events"))
+        body = self._card(grid, "UPCOMING EVENTS", 1, 1)
         if not data["events"]:
             self._line(body, "Nothing coming up.", fg=COLORS["text_tertiary"])
         for e in data["events"]:
@@ -336,25 +335,22 @@ class StudentHomeScreen(tk.Frame):
                     self, ev["title"], f"Hostel Event · {ev['event_date']}", "calendar", COLORS["teal"],
                     [("Title", ev["title"]),
                      ("Date", ev["event_date"])],
-                    action_btn_text="Open in Events",
-                    on_action=lambda: self._navigate("Events")
                 )
 
             make_clickable(row, handle_event_click)
 
         # EMERGENCY NUMBERS
-        body = self._card(grid, "EMERGENCY NUMBERS", 2, 0, span=2, on_click=lambda: self._navigate("Contacts"))
+        body = self._card(grid, "EMERGENCY NUMBERS", 2, 0, span=2)
         flow = tk.Frame(body, bg=COLORS["surface"])
         flow.pack(fill="x")
         for i, c in enumerate(data["emergency"]):
-            cell = tk.Frame(flow, bg=COLORS["accent_soft"], padx=10, pady=6, cursor="hand2")
+            cell = tk.Frame(flow, bg=COLORS["accent_soft"], padx=10, pady=6)
             cell.grid(row=i // 4, column=i % 4, sticky="ew", padx=4, pady=4)
             flow.columnconfigure(i % 4, weight=1, uniform="e")
             tk.Label(cell, text=c["number"], bg=COLORS["accent_soft"], fg=COLORS["accent"],
                      font=self.fonts["body_bold"]).pack(anchor="w")
             tk.Label(cell, text=c["name"], bg=COLORS["accent_soft"], fg=COLORS["text_secondary"],
                      font=self.fonts["small"]).pack(anchor="w")
-            make_clickable(cell, lambda: self._navigate("Contacts"))
         self.scroll.update_scroll()
 
     def _open_timing_editor(self):

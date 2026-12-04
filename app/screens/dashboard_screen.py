@@ -9,8 +9,8 @@ from datetime import date, datetime
 
 from app.config import AUDIT_LOG_CSV
 from app.screens.calendar_widget import CalendarWidget, UpcomingList
-from app.services import (home_service, event_service, student_service, room_service, allocation_service, complaint_service,
-                           bug_service, leave_service)
+from app.services import (home_service, student_service, room_service, allocation_service, complaint_service,
+                           bug_service, leave_service, security_service, backup_service, report_service, worker_service)
 from app.theme import (COLORS, Card, ScrollFrame, _round_rect, build_table, chip, icon_tile,
                         kpi_row, style_treeview_status_tags, make_clickable, show_detail_dialog)
 from app.utils import session
@@ -19,6 +19,22 @@ from app.utils import session
 def _greeting() -> str:
     hour = datetime.now().hour
     return "Good morning" if hour < 12 else "Good afternoon" if hour < 17 else "Good evening"
+
+
+# What each role's home page shows. Tabs: rooms and notices are custom views, the rest are small tables.
+TABS = {
+    "Super Admin": [("activity", "Recent activity"), ("security", "Security events")],
+    "Administrator": [("rooms", "Rooms"), ("dues", "Fee dues")],
+    "Warden": [("complaints", "Open complaints"), ("leaves", "Pending leaves")],
+    "Staff": [("notices", "Notices"), ("workers", "Workers today")],
+}
+TABLES = {
+    "dues": (("Student", "Reg. No", "Unpaid items", "Amount due (Rs)"), (170, 100, 90, 120)),
+    "complaints": (("ID", "Student", "Category", "Status", "Assigned to"), (45, 150, 100, 90, 130)),
+    "leaves": (("Student", "Room", "From", "To", "Reason"), (150, 70, 90, 90, 200)),
+    "workers": (("Name", "Trade", "Today", "Open jobs"), (160, 110, 110, 90)),
+    "security": (("Time", "Action", "User", "Details"), (140, 110, 90, 300)),
+}
 
 
 class DashboardScreen(tk.Frame):
@@ -43,25 +59,24 @@ class DashboardScreen(tk.Frame):
 
     # ------------------------------------------------------------ left
     def _build_left(self, left):
-        cal_card = Card(left, fit=True)
-        cal_card.pack(fill="x")
-        self.calendar = CalendarWidget(cal_card.body, self.fonts, on_select=lambda d: self._navigate("Calendar"))
+        self.cal_card = Card(left, fit=True)
+        self.calendar = CalendarWidget(self.cal_card.body, self.fonts, on_select=lambda d: self._navigate("Calendar"))
         self.calendar.pack(fill="x")
 
         actions = Card(left, fit=True)
-        actions.pack(fill="x", pady=(14, 0))
+        actions.pack(fill="x", pady=(0, 0))
         tk.Label(actions.body, text="QUICK ACTIONS", bg=COLORS["surface"], fg=COLORS["text_tertiary"],
                   font=self.fonts["small_bold"]).pack(anchor="w", pady=(0, 8))
         self.actions_slot = tk.Frame(actions.body, bg=COLORS["surface"])
         self.actions_slot.pack(fill="x")
 
-        upcoming = Card(left, fit=True)
-        upcoming.pack(fill="x", pady=(14, 0))
+        self.upcoming_card = upcoming = Card(left, fit=True)
         tk.Label(upcoming.body, text="UPCOMING EVENTS", bg=COLORS["surface"], fg=COLORS["text_tertiary"],
                   font=self.fonts["small_bold"]).pack(anchor="w", pady=(0, 6))
         self.upcoming = UpcomingList(upcoming.body, self.fonts, limit=6,
                                      on_event_click=lambda ev: self._navigate("Events"))
         self.upcoming.pack(fill="x")
+        self._actions_card = actions
 
     # ------------------------------------------------------------ right
     def _build_right(self, right):
@@ -77,13 +92,8 @@ class DashboardScreen(tk.Frame):
         panel.pack(fill="both", expand=True)
         head = tk.Frame(panel.body, bg=COLORS["surface"])
         head.pack(fill="x", pady=(0, 10))
+        self.head = head
         self.tab_labels = {}
-        for key, text in (("rooms", "Rooms"), ("notices", "Notices"), ("activity", "Recent activity")):
-            lbl = tk.Label(head, text=text, bg=COLORS["surface"], font=self.fonts["section_title"],
-                            padx=12, pady=5, cursor="hand2")
-            lbl.pack(side="left", padx=(0, 6))
-            lbl.bind("<Button-1>", lambda e, k=key: self._set_tab(k))
-            self.tab_labels[key] = lbl
         self.legend = tk.Frame(head, bg=COLORS["surface"])
         self.legend.pack(side="right")
         for text, fg, bg in (("Vacant", COLORS["success"], COLORS["success_soft"]),
@@ -97,6 +107,8 @@ class DashboardScreen(tk.Frame):
         self.rooms_scroll = ScrollFrame(self.body)
         self.activity_wrap = tk.Frame(self.body, bg=COLORS["surface"])
         self.notices_scroll = ScrollFrame(self.body)
+        self.table_wrap = tk.Frame(self.body, bg=COLORS["surface"])
+        self.table = None
         self.tree = build_table(self.activity_wrap, ("timestamp", "module", "action", "description"),
                                   ("Time", "Module", "Action", "Description"),
                                   (140, 100, 90, 360), height=9)
@@ -104,7 +116,61 @@ class DashboardScreen(tk.Frame):
         style_treeview_status_tags(self.tree)
         self.empty_label = tk.Label(self.activity_wrap, text="No activity recorded yet.",
                                       bg=COLORS["surface"], fg=COLORS["text_tertiary"], font=self.fonts["body"])
-        self._set_tab("rooms")
+        self._role_built = None
+        self._tab = None
+
+    def _apply_role(self):
+        """Build the tab strip and left column for the signed-in role (once per role)."""
+        role = session.get_role()
+        if self._role_built == role:
+            return
+        self._role_built = role
+        for lbl in self.tab_labels.values():
+            lbl.destroy()
+        self.tab_labels = {}
+        for key, text in TABS.get(role, []):
+            lbl = tk.Label(self.head, text=text, bg=COLORS["surface"], font=self.fonts["section_title"],
+                           padx=12, pady=5, cursor="hand2")
+            lbl.pack(side="left", padx=(0, 6))
+            lbl.bind("<Button-1>", lambda e, k=key: self._set_tab(k))
+            self.tab_labels[key] = lbl
+        self.cal_card.pack_forget()
+        self.upcoming_card.pack_forget()
+        self._actions_card.pack_forget()
+        if role == "Warden":
+            self.cal_card.pack(fill="x")
+        self._actions_card.pack(fill="x", pady=(14, 0) if role == "Warden" else (0, 0))
+        if role == "Warden":
+            self.upcoming_card.pack(fill="x", pady=(14, 0))
+        self._set_tab(TABS[role][0][0] if role in TABS else "rooms")
+
+    def _fill_table(self, key):
+        if self.table is not None:
+            self.table.destroy()
+        cols, widths = TABLES[key]
+        ids = tuple(f"c{i}" for i in range(len(cols)))
+        self.table = build_table(self.table_wrap, ids, cols, widths, height=9)
+        self.table.pack(fill="both", expand=True)
+        style_treeview_status_tags(self.table)
+        for row in self._table_rows(key):
+            self.table.insert("", "end", values=row, tags=("default",))
+
+    @staticmethod
+    def _table_rows(key):
+        if key == "dues":
+            return [(r["student"], r["reg_no"], r["unpaid_items"], f"{r['amount_due']:.2f}") for r in report_service.fee_dues()]
+        if key == "complaints":
+            return [(c["complaint_id"], c["student_name"], c["category"], c["status"], c["assigned_to"] or "-")
+                    for c in complaint_service.get_all_complaints() if c["status"] in ("Open", "Assigned")]
+        if key == "leaves":
+            return [(l["student_name"], l["room_number"], l["from_date"], l["to_date"], l["reason"])
+                    for l in leave_service.get_all_leaves() if l["status"] == "Pending"]
+        if key == "workers":
+            return [(w["name"], w["trade"], w["today"], w["open_jobs"]) for w in worker_service.get_workers(active_only=True)]
+        if key == "security":
+            return [(e.get("timestamp", ""), e.get("action", ""), e.get("user", ""), e.get("details", ""))
+                    for e in security_service.recent_events(40)]
+        return []
 
     def _set_tab(self, key):
         self._tab = key
@@ -115,7 +181,12 @@ class DashboardScreen(tk.Frame):
         self.rooms_scroll.pack_forget()
         self.activity_wrap.pack_forget()
         self.notices_scroll.pack_forget()
-        if key == "notices":
+        self.table_wrap.pack_forget()
+        if key in TABLES:
+            self.table_wrap.pack(fill="both", expand=True)
+            self.legend.pack_forget()
+            self._fill_table(key)
+        elif key == "notices":
             self.notices_scroll.pack(fill="both", expand=True)
             self.legend.pack_forget()
         elif key == "rooms":
@@ -153,11 +224,18 @@ class DashboardScreen(tk.Frame):
             w.destroy()
         catalog = [("Add student", "user", COLORS["accent"], "Students"),
                    ("Allocate room", "key", COLORS["teal"], "Allocation"),
-                   ("Log complaint", "chat", COLORS["pink"], "Complaints"),
-                   ("Mark attendance", "clipboard", COLORS["success"], "Attendance"),
+                   ("Issue fine", "clipboard", COLORS["orange"], "Fines"),
+                   ("Reports", "clipboard", COLORS["info"], "Reports"),
+                   ("Complaints", "chat", COLORS["pink"], "Complaints"),
                    ("Record leave", "plane", COLORS["orange"], "Leaves"),
+                   ("Attendance", "clipboard", COLORS["success"], "Attendance"),
+                   ("Hostel map", "door", COLORS["teal"], "HostelMap"),
                    ("Send notice", "chat", COLORS["info"], "Notices"),
-                   ("Workers", "users", COLORS["teal"], "Workers")]
+                   ("Workers", "users", COLORS["teal"], "Workers"),
+                   ("Security", "key", COLORS["pink"], "Security"),
+                   ("Back up", "grid", COLORS["success"], "Backup"),
+                   ("Accounts", "users", COLORS["accent"], "Users"),
+                   ("Bugs", "bug", COLORS["orange"], "Bugs")]
         tiles = [t for t in catalog if self._can_open(t[3])][:4]
         for i, (label, icon, color, target) in enumerate(tiles):
             self.actions_slot.columnconfigure(i, weight=1)
@@ -171,54 +249,81 @@ class DashboardScreen(tk.Frame):
             for w in (cell, tile, text):
                 w.bind("<Button-1>", lambda e, t=target: self._navigate(t))
 
+    def _kpis_for(self, role):
+        """(banner subtitle, rows of KPI tuples) built only from what this role owns."""
+        C = COLORS
+        go = self._go
+        if role == "Super Admin":
+            sec = security_service.summary()
+            backups = backup_service.list_backups()
+            bugs = bug_service.get_all_bugs()
+            open_bugs = sum(1 for b in bugs if b["status"] in ("Open", "In Progress"))
+            last = backups[0]["created"][:10] if backups else "Never"
+            return (f"{sec['accounts']} accounts, {sec['locked']} locked, last backup {last}", [
+                [("Accounts", str(sec["accounts"]), "users", C["accent"], C["accent_soft"], go("Users")),
+                 ("Locked now", str(sec["locked"]), "key", C["danger"], C["pink_soft"], go("Security")),
+                 ("Disabled", str(sec["disabled"]), "gear", C["orange"], C["orange_soft"], go("Security")),
+                 ("Failed logins", str(sec["failed_logins"]), "bug", C["pink"], C["pink_soft"], go("Security"))],
+                [("Backups", str(len(backups)), "clipboard", C["info"], C["info_soft"], go("Backup")),
+                 ("Last backup", last, "calendar", C["success"], C["success_soft"], go("Backup")),
+                 ("Open bugs", str(open_bugs), "bug", C["orange"], C["orange_soft"], go("Bugs"))]])
+        if role == "Administrator":
+            students = student_service.get_all_students()
+            rooms = room_service.get_all_rooms()
+            allocations = allocation_service.get_active_allocations()
+            capacity = sum(r["capacity"] for r in rooms)
+            occupancy = round(len(allocations) / capacity * 100) if capacity else 0
+            dues = report_service.fee_dues()
+            due_total = sum(d["amount_due"] for d in dues)
+            self._rooms = rooms
+            self._occupied = {}
+            for al in allocations:
+                self._occupied[al["room_id"]] = self._occupied.get(al["room_id"], 0) + 1
+            return (f"{len(students)} students, {len(rooms)} rooms, {occupancy}% of beds occupied", [
+                [("Students", str(len(students)), "users", C["accent"], C["accent_soft"], go("Students")),
+                 ("Beds occupied", f"{occupancy}%", "door", C["teal"], C["teal_soft"], go("Allocation")),
+                 ("Vacant beds", str(max(0, capacity - len(allocations))), "key", C["success"], C["success_soft"], go("Allocation"))],
+                [("Students with dues", str(len(dues)), "clipboard", C["orange"], C["orange_soft"], go("Fines")),
+                 ("Total unpaid", f"Rs {due_total:,.0f}", "chat", C["pink"], C["pink_soft"], go("Fines"))]])
+        if role == "Warden":
+            att = home_service.staff_home()["attendance"]
+            complaints = complaint_service.get_all_complaints()
+            leaves = leave_service.get_all_leaves()
+            pending = sum(1 for l in leaves if l["status"] == "Pending")
+            on_leave = sum(1 for l in leaves if l["status"] == "On Leave")
+            open_c = sum(1 for c in complaints if c["status"] in ("Open", "Assigned"))
+            return (f"{open_c} open complaints, {pending} leave requests waiting", [
+                [("Open complaints", str(open_c), "chat", C["orange"], C["orange_soft"], go("Complaints")),
+                 ("Leave requests", str(pending), "plane", C["info"], C["info_soft"], go("Leaves")),
+                 ("On leave now", str(on_leave), "plane", C["teal"], C["teal_soft"], go("Leaves"))],
+                [("Present today", str(att["Present"]), "users", C["success"], C["success_soft"], go("Attendance")),
+                 ("Absent today", str(att["Absent"]), "chat", C["pink"], C["pink_soft"], go("Attendance")),
+                 ("Not marked today", str(att["Unmarked"]), "clipboard", C["orange"], C["orange_soft"], go("Attendance"))]])
+        workers = worker_service.get_workers(active_only=True)
+        notices = home_service.staff_home()["notices"]
+        return (f"{len(workers)} workers on the roll, {len(notices)} recent notices", [
+            [("Workers", str(len(workers)), "users", C["accent"], C["accent_soft"], go("Workers")),
+             ("Present today", str(sum(1 for w in workers if w["today"] == "Present")), "users", C["success"], C["success_soft"], go("Workers")),
+             ("Not marked", str(sum(1 for w in workers if w["today"] == "Not marked")), "clipboard", C["orange"], C["orange_soft"], go("Workers"))],
+            [("Recent notices", str(len(notices)), "chat", C["info"], C["info_soft"], go("Notices"))]])
+
     def _refresh_banner_and_kpis(self):
-        students = student_service.get_all_students()
-        rooms = room_service.get_all_rooms()
-        allocations = allocation_service.get_active_allocations()
-        complaints = complaint_service.get_all_complaints()
-        is_admin = session.get_role() in session.ADMIN_ROLES
-        bugs = bug_service.get_all_bugs() if is_admin else []
-        on_leave = sum(1 for l in leave_service.get_all_leaves() if l["status"] == "On Leave")
-
-        capacity = sum(r["capacity"] for r in rooms)
-        occupancy = round(len(allocations) / capacity * 100) if capacity else 0
-        open_complaints = sum(1 for c in complaints if c["status"] == "Open")
-        open_bugs = sum(1 for b in bugs if b["status"] in ("Open", "In Progress"))
-
+        role = session.get_role()
+        subtitle, rows = self._kpis_for(role)
+        self._home = home_service.staff_home() if role == "Staff" else {"notices": []}
         name = session.get_user().replace("_", " ").title()
-        self._banner_text = (f"{_greeting()}, {name}",
-                             f"{len(students)} students · {len(rooms)} rooms · {occupancy}% of beds occupied")
+        self._banner_text = (f"{_greeting()}, {name}", subtitle)
         self._draw_banner()
-
         for w in self.kpi_slot.winfo_children():
             w.destroy()
-        self._home = home_service.staff_home()
-        att = self._home["attendance"]
-        role = session.get_role()
-        first = [("Students", str(len(students)), "users", COLORS["accent"], COLORS["accent_soft"], self._go("Students")),
-                 ("Beds occupied", f"{occupancy}%", "door", COLORS["teal"], COLORS["teal_soft"], self._go("Allocation")),
-                 ("Open complaints", str(open_complaints), "chat", COLORS["orange"], COLORS["orange_soft"],
-                  self._go("Complaints")),
-                 ("On leave now", str(on_leave), "plane", COLORS["info"], COLORS["info_soft"], self._go("Leaves"))]
-        second = [("Present today", str(att["Present"]), "users", COLORS["success"], COLORS["success_soft"],
-                   self._go("Attendance")),
-                  ("Absent today", str(att["Absent"]), "chat", COLORS["pink"], COLORS["pink_soft"], self._go("Attendance")),
-                  ("Not marked today", str(att["Unmarked"]), "clipboard", COLORS["orange"], COLORS["orange_soft"],
-                   self._go("Attendance"))]
-        if is_admin:
-            second.append(("Open bugs", str(open_bugs), "bug", COLORS["pink"], COLORS["pink_soft"], self._go("Bugs")))
-        if role == "Staff":
-            first = [i for i in first if i[0] != "Students"]
-        kpi_row(self.kpi_slot, first, self.fonts).pack(fill="x")
-        tk.Frame(self.kpi_slot, height=10, bg=COLORS["background"]).pack()
-        kpi_row(self.kpi_slot, second, self.fonts).pack(fill="x")
-
-        self._rooms = rooms
-        self._occupied = {}
-        for a in allocations:
-            self._occupied[a["room_id"]] = self._occupied.get(a["room_id"], 0) + 1
+        for i, items in enumerate(rows):
+            if i:
+                tk.Frame(self.kpi_slot, height=10, bg=COLORS["background"]).pack()
+            kpi_row(self.kpi_slot, items, self.fonts).pack(fill="x")
 
     def _refresh_rooms(self):
+        if not hasattr(self, "_rooms"):
+            return
         inner = self.rooms_scroll.inner
         for w in inner.winfo_children():
             w.destroy()
@@ -323,7 +428,7 @@ class DashboardScreen(tk.Frame):
                  ("Module", vals[1]),
                  ("Action", vals[2]),
                  ("Description", vals[3])],
-                action_btn_text="View All Logs in Settings" if session.get_role() in session.ADMIN_ROLES else None,
+                action_btn_text="View All Logs in Settings",
                 on_action=lambda: self._navigate("Settings")
             )
 
@@ -342,15 +447,22 @@ class DashboardScreen(tk.Frame):
             return []
 
     def refresh(self):
-        if session.get_role() not in session.STAFF_ROLES:
+        role = session.get_role()
+        if role not in TABS:
             return
+        self._apply_role()
         self._refresh_actions()
         self._refresh_banner_and_kpis()
-        self._refresh_rooms()
-        self._refresh_notices()
-        self._refresh_activity()
-        self.calendar.refresh()
-        self.upcoming.refresh()
+        if role == "Administrator":
+            self._refresh_rooms()
+        if role == "Staff":
+            self._refresh_notices()
+        if role == "Super Admin":
+            self._refresh_activity()
+        if role == "Warden":
+            self.calendar.refresh()
+            self.upcoming.refresh()
+        if self._tab in TABLES:
+            self._fill_table(self._tab)
         if hasattr(self, "left_scroll"):
             self.left_scroll.update_scroll()
-

@@ -51,11 +51,14 @@ class TestSettingsUI(unittest.TestCase):
         session.set_session(username, role)
         self.window._user = {"username": username, "role": role}
         self.window._enter_user_ui(self.window._user)
+        self.window.screens["Settings"].refresh()
 
     def test_admin_sees_all_tabs_and_staff_only_appearance(self):
         self._log_in("boss", "Administrator")
-        self.assertEqual(set(self.window.screens["Settings"].pages), {"appearance", "timings", "audit", "data", "quality"})
+        self.assertEqual(set(self.window.screens["Settings"].pages), {"appearance", "timings", "data"})
         self.assertNotIn("Quality", self.window.screens)
+        self._log_in("root", "Super Admin")
+        self.assertEqual(set(self.window.screens["Settings"].pages), {"appearance", "audit", "quality"})
         self._log_in("sam", "Staff")
         self.assertEqual(set(self.window.screens["Settings"].pages), {"appearance"})
 
@@ -74,8 +77,8 @@ class TestSettingsUI(unittest.TestCase):
         self.assertEqual(settings_service.get_appearance("boss"), ("Dark", "#D6336C"))
         for key in ("Dashboard", "Students", "Settings"):
             self.window.show_screen(key)
-        self.window.screens["Settings"].show_tab("audit")
-        self.window.screens["Settings"].show_tab("quality")
+        self.window.screens["Settings"].show_tab("timings")
+        self.window.screens["Settings"].show_tab("data")
 
     def test_bad_colour_is_rejected_and_theme_unchanged(self):
         from unittest import mock

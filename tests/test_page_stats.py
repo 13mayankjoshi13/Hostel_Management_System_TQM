@@ -79,7 +79,6 @@ class TestPageStats(unittest.TestCase):
                           students["Gender not set"]), ("2", "1", "1", "1"))
         self.assertEqual(self._values("Rooms")["Beds"], "2")
         self.assertEqual(self._values("Fines")["Unpaid fines"], "1")
-        self.assertEqual(self._values("Notices")["Notices sent"], "1")
         self.assertEqual(self._values("Allocation")["Beds free"], "1")
 
     def test_student_screens_show_only_their_own_numbers(self):

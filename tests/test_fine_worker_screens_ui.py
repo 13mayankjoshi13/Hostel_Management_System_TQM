@@ -65,10 +65,12 @@ class TestNewScreens(unittest.TestCase):
         self.assertNotIn("Workers", _allowed_screens("Student"))
         for role in ("Super Admin", "Administrator", "Warden", "Staff"):
             self.assertNotIn("MyFines", _allowed_screens(role))
+        self.assertIn("Fines", _allowed_screens("Administrator"))
+        self.assertIn("Workers", _allowed_screens("Staff"))
+        for role in ("Super Admin", "Warden", "Staff"):
+            self.assertNotIn("Fines", _allowed_screens(role))
         for role in ("Super Admin", "Administrator", "Warden"):
-            self.assertIn("Fines", _allowed_screens(role))
-        for role in ("Super Admin", "Administrator", "Staff"):
-            self.assertIn("Workers", _allowed_screens(role))
+            self.assertNotIn("Workers", _allowed_screens(role))
 
 
 if __name__ == "__main__":

@@ -12,9 +12,10 @@ from app.utils.validation import ValidationError
 _NAME = re.compile(r"^hostel_\d{8}_\d{6}(_[a-z0-9]+)?\.db$")
 
 
-def backup_dir() -> str:
+def backup_dir(create: bool = False) -> str:
     path = os.path.join(os.path.dirname(os.path.abspath(db.DATABASE_PATH)), "backups")
-    os.makedirs(path, exist_ok=True)
+    if create:
+        os.makedirs(path, exist_ok=True)
     return path
 
 
@@ -26,7 +27,7 @@ def create_backup(tag: str = "") -> str:
     _guard("create backups")
     tag = re.sub(r"[^a-z0-9]", "", (tag or "").lower())[:12]
     name = f"hostel_{datetime.now():%Y%m%d_%H%M%S}" + (f"_{tag}" if tag else "") + ".db"
-    target = os.path.join(backup_dir(), name)
+    target = os.path.join(backup_dir(create=True), name)
     src = sqlite3.connect(db.DATABASE_PATH)
     dst = sqlite3.connect(target)
     try:
@@ -41,6 +42,8 @@ def create_backup(tag: str = "") -> str:
 def list_backups() -> list:
     _guard("view backups")
     out = []
+    if not os.path.isdir(backup_dir()):
+        return out
     for name in sorted(os.listdir(backup_dir()), reverse=True):
         if _NAME.match(name):
             p = os.path.join(backup_dir(), name)

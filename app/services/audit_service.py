@@ -11,7 +11,7 @@ from app.utils.validation import ValidationError
 
 def read_audit_log(search: str = "", module: str = "", limit: int = 500) -> list:
     """Newest-first audit entries, optionally filtered by module and a text search."""
-    session.require_roles(session.ADMIN_ROLES, "view the audit log")
+    session.require_roles(session.SUPER_ROLES, "view the audit log")
     try:
         with open(ls.AUDIT_LOG_CSV, newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
@@ -34,7 +34,7 @@ def read_audit_log(search: str = "", module: str = "", limit: int = 500) -> list
 
 
 def audit_modules() -> list:
-    session.require_roles(session.ADMIN_ROLES, "view the audit log")
+    session.require_roles(session.SUPER_ROLES, "view the audit log")
     try:
         with open(ls.AUDIT_LOG_CSV, newline="", encoding="utf-8") as f:
             return sorted({r.get("module") for r in csv.DictReader(f) if r.get("module")})
@@ -44,7 +44,7 @@ def audit_modules() -> list:
 
 def export_students_csv(path: str) -> int:
     """Write every student with gender and current room to a CSV file. Returns the row count."""
-    session.require_roles(session.ADMIN_ROLES, "download student data")
+    session.require_roles(("Administrator",), "download student data")
     conn = get_connection()
     try:
         rows = conn.execute(

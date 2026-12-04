@@ -93,20 +93,22 @@ _NAV_ITEMS = [
     ("MyDetails", "My Details", "user"),
 ]
 
-_COMMON = ["HostelMap", "Events", "Contacts", "Calendar", "Settings"]
+_COMMON = ["Settings"]
 ROLE_SCREENS = {
     "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyNotices", "MyDetails"] + _COMMON,
-    "Staff": ["Dashboard", "Notices", "Complaints", "Visitors", "Workers"] + _COMMON,
+    "Staff": ["Dashboard", "Notices", "Workers"] + _COMMON,
     "Mess Staff": ["Duty", "ShiftLog", "Mess"] + _COMMON,
     "Maintenance Staff": ["Duty", "ShiftLog"] + _COMMON,
     "Security Staff": ["Duty", "ShiftLog", "Gate", "Visitors"] + _COMMON,
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning"] + _COMMON,
-    "Warden": ["Dashboard", "Students", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Notices", "Visitors", "Gate", "Mess", "Cleaning", "ShiftLog"] + _COMMON,
-    "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Visitors", "Gate", "Mess", "Cleaning", "Notices",
-                      "Workers", "Reports", "Users"] + _COMMON,
-    "Super Admin": ["Dashboard", "Students", "Rooms", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Visitors", "Gate", "Mess", "Cleaning", "Notices",
-                    "Workers", "Reports", "Security", "Backup", "Bugs", "Users"] + _COMMON,
+    "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Events", "Calendar"] + _COMMON,
+    "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Fines", "Reports", "Contacts"] + _COMMON,
+    "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
 }
+# Every screen above belongs to exactly one role. Only these are shared on purpose:
+# Settings (own appearance and password), Dashboard (home page whose content is built per role),
+# Duty and ShiftLog (the four specialists' home pages, each showing only that role's own work).
+SHARED_SCREENS = ("Settings", "Dashboard", "Duty", "ShiftLog")
 
 
 def _allowed_screens(role: str) -> list:
@@ -213,7 +215,7 @@ class MainWindow(tk.Tk):
     def _enter_user_ui(self, user: dict):
         self._update_account_info(user)
         self.search_box.pack_forget()
-        if user["role"] in session.STAFF_ROLES:
+        if "Students" in _allowed_screens(user["role"]):
             self.search_box.pack(side="left", padx=(24, 0))
         allowed = _allowed_screens(user["role"])
         for item in self._nav_items.values():
@@ -416,7 +418,7 @@ class MainWindow(tk.Tk):
         if event is not None and event.keysym in ("Escape", "Down", "Return"):
             return
         user = getattr(self, "_user", None)
-        if not user or user["role"] not in session.STAFF_ROLES:
+        if not user or "Students" not in _allowed_screens(user["role"]):
             return
         try:
             self._search_hits = search_service.search(self.search_var.get())
@@ -457,7 +459,7 @@ class MainWindow(tk.Tk):
                 counts["MyNotices"] = notice_service.unread_count()
             if user["role"] in session.ROLE_CATEGORIES:
                 counts["Duty"] = complaint_service.queue_open_count()
-            if user["role"] in session.WARDEN_ROLES:
+            if user["role"] == "Warden":
                 counts["Leaves"] = leave_service.pending_count()
         except Exception:
             counts = {}

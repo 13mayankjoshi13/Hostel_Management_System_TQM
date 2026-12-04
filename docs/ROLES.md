@@ -77,3 +77,17 @@ Log in on the Staff tab. Each role opens on My Duty and sees only its own screen
 - Super Admin only: Security (unlock accounts, disable or enable, issue a temporary password that must be changed at next login, recent failed logins and lockouts), Backup (create, check, restore; a safety copy is made before every restore), Bug Tracker.
 - Administrator and Super Admin: Reports (Occupancy, Fee dues, Complaint performance, each exportable to CSV).
 - The last active Super Admin cannot be disabled; nobody can disable their own account.
+
+## Batch 90: one owner per feature
+| Role | Screens |
+|---|---|
+| Super Admin | Dashboard (accounts, security, backups), User Management, Security, Backup, Bug Tracker; Settings tabs Audit log and Quality Monitoring |
+| Administrator | Dashboard (students, beds, dues), Students, Rooms, Room Allocation, Fines, Reports, Wardens & Emergency (contacts); Settings tabs Hostel Timings and Data download |
+| Warden | Dashboard (complaints, leaves, attendance), Hostel Map, Complaints, Leave Tracking, Attendance, Hostel Events, Calendar |
+| Staff | Dashboard (workers, notices), Notices, Workers |
+| Mess Staff | My Duty, Shift Log, Mess |
+| Maintenance Staff | My Duty, Shift Log |
+| Security Staff | My Duty, Shift Log, Gate Log, Visitors |
+| Housekeeping Staff | My Duty, Shift Log, Cleaning |
+| Student | Home and the My ... screens only |
+Shared on purpose: Settings (own appearance and password), Dashboard / My Duty / Shift Log (home pages whose content is built per role). The top-bar search belongs to Administrator (it opens student profiles). The audit log is Super Admin only and student data download is Administrator only, also at service level.

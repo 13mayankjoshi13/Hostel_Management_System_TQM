@@ -84,7 +84,9 @@ class TestSettings(unittest.TestCase):
         student_service.add_student("Meera Nair", "AB1002", "9876543202", "Female")
         student_service.add_student("Arjun Rao", "AB1001", "9876543201")
         path = os.path.join(self.tmp, "s.csv")
+        session.set_session("a", "Administrator")
         self.assertEqual(audit_service.export_students_csv(path), 2)
+        session.set_session("root", "Super Admin")
         with open(path, newline="", encoding="utf-8-sig") as f:
             rows = list(csv.reader(f))
         self.assertEqual(rows[0][:3], ["ID", "Name", "Registration No."])

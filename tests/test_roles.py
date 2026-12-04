@@ -66,9 +66,13 @@ class TestRoles(unittest.TestCase):
             self.assertNotIn(key, sets["Student"])
         self.assertNotIn("Fines", sets["Staff"])
         self.assertNotIn("Students", sets["Staff"])
-        self.assertTrue(all(k.startswith("My") or k in ("Calendar", "Contacts", "StudentHome", "HostelMap", "Events", "Settings") for k in sets["Student"]))
-        self.assertTrue(sets["Administrator"] < sets["Super Admin"])
-        self.assertTrue({"Security", "Backup", "Bugs"} <= sets["Super Admin"] - sets["Administrator"])
+        self.assertTrue(all(k.startswith("My") or k in ("StudentHome", "Settings") for k in sets["Student"]))
+        from app.screens.main_window import SHARED_SCREENS
+        owners = {}
+        for role, screens in sets.items():
+            for key in screens - set(SHARED_SCREENS):
+                owners.setdefault(key, []).append(role)
+        self.assertEqual({k: v for k, v in owners.items() if len(v) > 1}, {})
         for wanted in ROLE_SCREENS.values():
             self.assertNotIn("Quality", wanted)
             self.assertIn("Settings", wanted)
