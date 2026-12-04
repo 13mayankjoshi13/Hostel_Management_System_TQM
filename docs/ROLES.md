@@ -106,10 +106,10 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Dashboard: collected today and this month, outstanding, overdue students, deposits held.
 - Administrator keeps Reports (Occupancy, Complaint performance); Fee dues moved to the Accountant's Dues screen.
 
-## Batch 93: Medical Officer (new role, Staff login tab)
-- Owns Sick Room, Medicines, Certificates. Test account: medical_officer / medical123.
-- Sick Room: record a visit (complaint, diagnosis, treatment, outcome); students resting stay listed until discharged; repeat visits in 30 days highlighted; issue medicine against a visit.
+## Batch 93: Health tools (Warden only, no new role)
+- Sick Room, Medicines and Certificates belong to the Warden. Student health is handled by the hostel warden in a college hostel, so no Medical Officer role was added.
+- Sick Room: record a visit (complaint, diagnosis, treatment, outcome); residents resting stay listed until discharged; repeat visits in 30 days highlighted; issue medicine against a visit.
 - Medicines: stock with reorder level and expiry; expired stock cannot be issued; restock with optional new expiry.
 - Certificates: rest certificates up to 30 days, start no more than 7 days back.
-- Dashboard: in sick room, visits today, low stock, expired/expiring, certificates this month. Sidebar badges: residents resting, low stock.
-- Health service accepts the Medical Officer role only. Students do not yet see their certificates.
+- Warden dashboard: in sick room, low stock, expired/expiring, certificates this month; sidebar badges for residents resting and low stock.
+- Health service accepts the Warden role only. Students do not yet see their certificates.
