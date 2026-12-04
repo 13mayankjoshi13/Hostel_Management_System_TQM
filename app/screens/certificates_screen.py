@@ -1,4 +1,4 @@
-"""Medical Officer: medical certificates."""
+"""Warden: medical certificates."""
 import tkinter as tk
 from tkinter import ttk, messagebox
 

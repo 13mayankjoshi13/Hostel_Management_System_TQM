@@ -1,4 +1,4 @@
-"""Medical Officer: sick-room visits, discharge and medicine issue."""
+"""Warden: sick-room visits, discharge and medicine issue."""
 import tkinter as tk
 from tkinter import ttk, messagebox
 

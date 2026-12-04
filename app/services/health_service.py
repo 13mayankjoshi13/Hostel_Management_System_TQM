@@ -1,4 +1,4 @@
-"""Medical Officer's own work: sick-room visits, medicine stock and medical certificates."""
+"""Warden's own work: sick-room visits, medicine stock and medical certificates."""
 import sqlite3
 from datetime import date, timedelta
 
@@ -15,7 +15,7 @@ MAX_CERT_DAYS = 30
 
 
 def _guard(action):
-    session.require_roles(session.MEDICAL_ROLES, action)
+    session.require_roles(("Warden",), action)
 
 
 def _text(value, label, minimum=3, maximum=300):

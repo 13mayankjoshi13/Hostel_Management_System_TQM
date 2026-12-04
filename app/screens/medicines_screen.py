@@ -1,4 +1,4 @@
-"""Medical Officer: medicine stock with expiry and low-stock flags."""
+"""Warden: medicine stock with expiry and low-stock flags."""
 import tkinter as tk
 from tkinter import ttk, messagebox
 

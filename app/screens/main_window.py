@@ -119,10 +119,9 @@ ROLE_SCREENS = {
     "Maintenance Staff": ["Duty", "ShiftLog"] + _COMMON,
     "Security Staff": ["Duty", "ShiftLog", "Gate", "Visitors"] + _COMMON,
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning"] + _COMMON,
-    "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Discipline", "Inspections", "Welfare", "Events", "Calendar"] + _COMMON,
+    "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Discipline", "Inspections", "Welfare", "SickRoom", "Medicines", "Certificates", "Events", "Calendar"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Reports", "Contacts"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
-    "Medical Officer": ["Dashboard", "SickRoom", "Medicines", "Certificates"] + _COMMON,
     "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
 }
 # Every screen above belongs to exactly one role. Only these are shared on purpose:
@@ -482,9 +481,9 @@ class MainWindow(tk.Tk):
             if user["role"] == "Warden":
                 counts["Leaves"] = leave_service.pending_count()
                 counts["Welfare"] = care_service.summary()["followups_due"]
-            if user["role"] == "Medical Officer":
-                counts["SickRoom"] = health_service.summary()["resting"]
-                counts["Medicines"] = health_service.summary()["low_stock"]
+                health = health_service.summary()
+                counts["SickRoom"] = health["resting"]
+                counts["Medicines"] = health["low_stock"]
             if user["role"] == "Accountant":
                 counts["Dues"] = finance_service.summary()["overdue_students"]
         except Exception:

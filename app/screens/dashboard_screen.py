@@ -26,8 +26,7 @@ TABS = {
     "Super Admin": [("activity", "Recent activity"), ("security", "Security events")],
     "Administrator": [("rooms", "Rooms"), ("occupancy", "Occupancy by floor")],
     "Accountant": [("overdue", "Overdue dues"), ("payments", "Recent payments")],
-    "Warden": [("complaints", "Open complaints"), ("leaves", "Pending leaves")],
-    "Medical Officer": [("resting", "In sick room now"), ("stock", "Stock to watch")],
+    "Warden": [("complaints", "Open complaints"), ("leaves", "Pending leaves"), ("resting", "In sick room now"), ("stock", "Stock to watch")],
     "Staff": [("notices", "Notices"), ("workers", "Workers today")],
 }
 TABLES = {
@@ -332,6 +331,7 @@ class DashboardScreen(tk.Frame):
             on_leave = sum(1 for l in leaves if l["status"] == "On Leave")
             open_c = sum(1 for c in complaints if c["status"] in ("Open", "Assigned"))
             care = care_service.summary()
+            h = health_service.summary()
             return (f"{open_c} open complaints, {pending} leave requests, {care['open_cases']} open cases", [
                 [("Open complaints", str(open_c), "chat", C["orange"], C["orange_soft"], go("Complaints")),
                  ("Leave requests", str(pending), "plane", C["info"], C["info_soft"], go("Leaves")),
@@ -340,15 +340,11 @@ class DashboardScreen(tk.Frame):
                 [("Present today", str(att["Present"]), "users", C["success"], C["success_soft"], go("Attendance")),
                  ("Absent today", str(att["Absent"]), "chat", C["pink"], C["pink_soft"], go("Attendance")),
                  ("Not marked today", str(att["Unmarked"]), "clipboard", C["orange"], C["orange_soft"], go("Attendance")),
-                 ("Follow-ups due", str(care["followups_due"]), "user", C["info"], C["info_soft"], go("Welfare"))]])
-        if role == "Medical Officer":
-            h = health_service.summary()
-            return (f"{h['resting']} resting in the sick room, {h['low_stock']} medicines low", [
+                 ("Follow-ups due", str(care["followups_due"]), "user", C["info"], C["info_soft"], go("Welfare"))],
                 [("In sick room", str(h["resting"]), "user", C["pink"], C["pink_soft"], go("SickRoom")),
-                 ("Visits today", str(h["visits_today"]), "clipboard", C["info"], C["info_soft"], go("SickRoom")),
-                 ("Certificates this month", str(h["certificates_month"]), "clipboard", C["accent"], C["accent_soft"], go("Certificates"))],
-                [("Low stock", str(h["low_stock"]), "key", C["orange"], C["orange_soft"], go("Medicines")),
-                 ("Expired / expiring", str(h["expiry_issues"]), "bug", C["danger"], C["pink_soft"], go("Medicines"))]])
+                 ("Low stock", str(h["low_stock"]), "key", C["orange"], C["orange_soft"], go("Medicines")),
+                 ("Expired / expiring", str(h["expiry_issues"]), "bug", C["danger"], C["pink_soft"], go("Medicines")),
+                 ("Certificates this month", str(h["certificates_month"]), "clipboard", C["accent"], C["accent_soft"], go("Certificates"))]])
         workers = worker_service.get_workers(active_only=True)
         notices = home_service.staff_home()["notices"]
         return (f"{len(workers)} workers on the roll, {len(notices)} recent notices", [
