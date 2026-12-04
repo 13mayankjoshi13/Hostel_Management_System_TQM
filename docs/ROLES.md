@@ -120,3 +120,10 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Expected Visitors: pre-approve a visitor up to 30 days ahead, cancel upcoming ones. Badge = visitors today. Security's Visitors screen is separate and unchanged.
 - Student gets My Desk (read of own parcels, requests, approved visitors; can raise a request). Staff dashboard: parcels waiting, open requests, visitors today.
 - Front-desk service accepts Staff only, except raise_request and my_desk for the student's own records.
+
+## Batch 95: Specialist depth (no new roles)
+- Maintenance Staff: Work Orders (priority Urgent to Low, Open to In Progress to Done, closing one can take a part out of stock) and Parts register.
+- Security Staff: Patrol (log rounds per checkpoint, today's coverage, badge = checkpoints not covered) and Incidents (report, resolve with action taken, badge = open incidents).
+- Housekeeping Staff: Supplies register (received, used, low-stock flag).
+- Mess Staff: Kitchen Stock register with purchase cost and this month's spending.
+- Each register accepts only its own role; stock cannot go below zero.

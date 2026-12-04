@@ -573,6 +573,67 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS stock_items (
+            item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            area TEXT NOT NULL CHECK (area IN ('Parts','Supplies','Mess')),
+            name TEXT NOT NULL,
+            unit TEXT NOT NULL,
+            quantity REAL NOT NULL DEFAULT 0 CHECK (quantity >= 0),
+            reorder_level REAL NOT NULL DEFAULT 0 CHECK (reorder_level >= 0),
+            UNIQUE (area, name)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS stock_moves (
+            move_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            item_id INTEGER NOT NULL REFERENCES stock_items(item_id),
+            kind TEXT NOT NULL CHECK (kind IN ('In','Out')),
+            quantity REAL NOT NULL CHECK (quantity > 0),
+            cost_paise INTEGER NOT NULL DEFAULT 0 CHECK (cost_paise >= 0),
+            note TEXT,
+            moved_by TEXT NOT NULL,
+            moved_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS work_orders (
+            order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            location TEXT NOT NULL,
+            title TEXT NOT NULL,
+            priority TEXT NOT NULL CHECK (priority IN ('Low','Medium','High','Urgent')),
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','In Progress','Done')),
+            part_id INTEGER REFERENCES stock_items(item_id),
+            part_qty REAL NOT NULL DEFAULT 0,
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            done_at TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS patrol_rounds (
+            round_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            checkpoint TEXT NOT NULL,
+            result TEXT NOT NULL CHECK (result IN ('All clear','Issue found')),
+            note TEXT,
+            done_by TEXT NOT NULL,
+            done_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS incidents (
+            incident_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            location TEXT NOT NULL,
+            severity TEXT NOT NULL CHECK (severity IN ('Minor','Serious','Critical')),
+            description TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','Resolved')),
+            action_taken TEXT,
+            reported_by TEXT NOT NULL,
+            reported_at TEXT NOT NULL DEFAULT (datetime('now')),
+            resolved_at TEXT
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL

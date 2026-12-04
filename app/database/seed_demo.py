@@ -617,6 +617,22 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
                         "VALUES (?, 'Rakesh Joshi', 'Parent', date('now', '+1 day'), 'Weekend visit', 'hostel_staff')", (demo_student_id,))
             conn.commit()
 
+        # 10g. Specialist registers
+        cur.execute("SELECT COUNT(*) AS n FROM stock_items")
+        if cur.fetchone()["n"] == 0:
+            for area, name, unit, qty, reorder in (("Parts", "LED bulb 9W", "pcs", 24, 10), ("Parts", "Tap washer", "pcs", 4, 10),
+                                                   ("Supplies", "Floor cleaner", "litres", 6, 10), ("Supplies", "Garbage bags", "packs", 30, 8),
+                                                   ("Mess", "Rice", "kg", 120, 50), ("Mess", "Cooking gas cylinder", "pcs", 2, 2)):
+                cur.execute("INSERT INTO stock_items (area, name, unit, quantity, reorder_level) VALUES (?,?,?,?,?)", (area, name, unit, qty, reorder))
+            cur.execute("INSERT INTO stock_moves (item_id, kind, quantity, cost_paise, note, moved_by) "
+                        "SELECT item_id, 'In', 50, 250000, 'Weekly purchase', 'mess_staff' FROM stock_items WHERE name = 'Rice'")
+            cur.execute("INSERT INTO work_orders (location, title, priority, created_by) VALUES ('Block A 2nd floor', 'Tube light flickering in corridor', 'Medium', 'maintenance_staff')")
+            cur.execute("INSERT INTO work_orders (location, title, priority, created_by) VALUES ('Block B washroom', 'Tap leaking', 'High', 'maintenance_staff')")
+            cur.execute("INSERT INTO patrol_rounds (checkpoint, result, note, done_by, done_at) VALUES ('Main gate', 'All clear', NULL, 'security_staff', datetime('now'))")
+            cur.execute("INSERT INTO incidents (location, severity, description, reported_by, reported_at) "
+                        "VALUES ('Parking', 'Minor', 'Unknown bike parked near the back gate overnight', 'security_staff', datetime('now', '-1 day'))")
+            conn.commit()
+
         # 11. University Emergency Contacts & Gmail
         from app.services.emergency_service import seed_university_defaults
         seed_university_defaults()

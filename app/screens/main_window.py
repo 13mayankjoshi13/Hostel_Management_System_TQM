@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import finance_service, care_service, health_service, frontdesk_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -51,6 +51,10 @@ from app.screens.inspection_screen import InspectionScreen
 from app.screens.welfare_screen import WelfareScreen
 from app.screens.sick_room_screen import SickRoomScreen
 from app.screens.parcels_screen import ParcelsScreen
+from app.screens.stock_screen import StockScreen
+from app.screens.work_orders_screen import WorkOrdersScreen
+from app.screens.patrol_screen import PatrolScreen
+from app.screens.incidents_screen import IncidentsScreen
 from app.screens.desk_requests_screen import DeskRequestsScreen
 from app.screens.expected_visitors_screen import ExpectedVisitorsScreen
 from app.screens.my_desk_screen import MyDeskScreen
@@ -93,6 +97,12 @@ _NAV_ITEMS = [
     ("Welfare", "Welfare", "user"),
     ("SickRoom", "Sick Room", "user"),
     ("Parcels", "Parcels", "key"),
+    ("WorkOrders", "Work Orders", "clipboard"),
+    ("Parts", "Parts", "key"),
+    ("Patrol", "Patrol", "door"),
+    ("Incidents", "Incidents", "bug"),
+    ("Supplies", "Supplies", "key"),
+    ("MessStock", "Kitchen Stock", "key"),
     ("DeskRequests", "Document Requests", "clipboard"),
     ("Expected", "Expected Visitors", "users"),
     ("MyDesk", "My Desk", "key"),
@@ -123,10 +133,10 @@ _COMMON = ["Settings"]
 ROLE_SCREENS = {
     "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyDesk", "MyNotices", "MyDetails"] + _COMMON,
     "Staff": ["Dashboard", "Parcels", "DeskRequests", "Expected", "Notices", "Workers"] + _COMMON,
-    "Mess Staff": ["Duty", "ShiftLog", "Mess"] + _COMMON,
-    "Maintenance Staff": ["Duty", "ShiftLog"] + _COMMON,
-    "Security Staff": ["Duty", "ShiftLog", "Gate", "Visitors"] + _COMMON,
-    "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning"] + _COMMON,
+    "Mess Staff": ["Duty", "ShiftLog", "Mess", "MessStock"] + _COMMON,
+    "Maintenance Staff": ["Duty", "ShiftLog", "WorkOrders", "Parts"] + _COMMON,
+    "Security Staff": ["Duty", "ShiftLog", "Gate", "Visitors", "Patrol", "Incidents"] + _COMMON,
+    "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning", "Supplies"] + _COMMON,
     "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Discipline", "Inspections", "Welfare", "SickRoom", "Medicines", "Certificates", "Events", "Calendar"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Reports", "Contacts"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
@@ -492,6 +502,16 @@ class MainWindow(tk.Tk):
                 health = health_service.summary()
                 counts["SickRoom"] = health["resting"]
                 counts["Medicines"] = health["low_stock"]
+            if user["role"] == "Maintenance Staff":
+                counts["WorkOrders"] = workshop_service.summary()["open"]
+                counts["Parts"] = stock_service.low_count("Parts")
+            if user["role"] == "Security Staff":
+                counts["Incidents"] = patrol_service.summary()["open_incidents"]
+                counts["Patrol"] = patrol_service.summary()["checkpoints_left"]
+            if user["role"] == "Housekeeping Staff":
+                counts["Supplies"] = stock_service.low_count("Supplies")
+            if user["role"] == "Mess Staff":
+                counts["MessStock"] = stock_service.low_count("Mess")
             if user["role"] == "Staff":
                 desk = frontdesk_service.summary()
                 counts["Parcels"] = desk["parcels_waiting"]
@@ -566,6 +586,12 @@ class MainWindow(tk.Tk):
         self.screens["Welfare"] = WelfareScreen(self.content, self.fonts)
         self.screens["SickRoom"] = SickRoomScreen(self.content, self.fonts)
         self.screens["Parcels"] = ParcelsScreen(self.content, self.fonts)
+        self.screens["WorkOrders"] = WorkOrdersScreen(self.content, self.fonts)
+        self.screens["Parts"] = StockScreen(self.content, self.fonts, "Parts")
+        self.screens["Patrol"] = PatrolScreen(self.content, self.fonts)
+        self.screens["Incidents"] = IncidentsScreen(self.content, self.fonts)
+        self.screens["Supplies"] = StockScreen(self.content, self.fonts, "Supplies")
+        self.screens["MessStock"] = StockScreen(self.content, self.fonts, "Mess")
         self.screens["DeskRequests"] = DeskRequestsScreen(self.content, self.fonts)
         self.screens["Expected"] = ExpectedVisitorsScreen(self.content, self.fonts)
         self.screens["MyDesk"] = MyDeskScreen(self.content, self.fonts)
