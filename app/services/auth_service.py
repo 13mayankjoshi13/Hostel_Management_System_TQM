@@ -170,6 +170,8 @@ def authenticate(username: str, password: str, panel: str = None) -> dict:
             cur.execute("UPDATE users SET failed_attempts = 0, locked_until = NULL WHERE user_id = ?",
                         (user["user_id"],))
             conn.commit()
+        if user["status"] == "Disabled":
+            raise ValidationError("This account has been disabled. Contact the Super Admin.")
         if user["status"] != "Active":
             raise ValidationError("Your account is waiting for an administrator to approve it.")
 

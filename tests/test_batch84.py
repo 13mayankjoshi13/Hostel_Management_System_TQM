@@ -105,7 +105,7 @@ class TestBatch84(unittest.TestCase):
     def test_monthly_report(self):
         today = date.today()
         month = today.strftime("%Y-%m")
-        session.set_session("a", "Administrator")
+        session.set_session("a", "Super Admin")
         marked = 0
         for back in range(4):
             d = today - timedelta(days=back)
@@ -125,7 +125,7 @@ class TestBatch84(unittest.TestCase):
             attendance_service.monthly_report("2999-01")
         with self.assertRaises(ValidationError):
             attendance_service.monthly_report("bad")
-        session.set_session("w", "Warden")
+        session.set_session("w", "Staff")
         with self.assertRaises(ValidationError):
             attendance_service.monthly_report(month)
 

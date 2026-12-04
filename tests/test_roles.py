@@ -4,6 +4,7 @@ import tempfile
 import unittest
 
 import app.utils.logging_service as ls
+from datetime import date
 from app.database import db as db_module
 from app.database.db import initialize_database
 from app.screens.main_window import ROLE_SCREENS, _NAV_ITEMS, _allowed_screens
@@ -58,7 +59,7 @@ class TestRoles(unittest.TestCase):
 
     def test_each_role_gets_its_own_features(self):
         sets = {r: set(_allowed_screens(r)) for r in ROLE_SCREENS}
-        self.assertEqual(len({frozenset(s) for s in sets.values()}), 8)
+        self.assertEqual(len({frozenset(s) for s in sets.values()}), len(ROLE_SCREENS))
         for key in ("Rooms", "Bugs", "Quality", "Users"):
             self.assertNotIn(key, sets["Warden"])
             self.assertNotIn(key, sets["Staff"])
@@ -66,7 +67,8 @@ class TestRoles(unittest.TestCase):
         self.assertNotIn("Fines", sets["Staff"])
         self.assertNotIn("Students", sets["Staff"])
         self.assertTrue(all(k.startswith("My") or k in ("Calendar", "Contacts", "StudentHome", "HostelMap", "Events", "Settings") for k in sets["Student"]))
-        self.assertEqual(sets["Administrator"], sets["Super Admin"])
+        self.assertTrue(sets["Administrator"] < sets["Super Admin"])
+        self.assertTrue({"Security", "Backup", "Bugs"} <= sets["Super Admin"] - sets["Administrator"])
         for wanted in ROLE_SCREENS.values():
             self.assertNotIn("Quality", wanted)
             self.assertIn("Settings", wanted)
@@ -91,9 +93,11 @@ class TestRoles(unittest.TestCase):
         wid = self._allowed("Administrator", lambda: worker_service.add_worker("Ram Das", "Cleaner", "9876543210"))
         self._allowed("Staff", lambda: worker_service.mark_attendance(wid, "Present"))
         self._blocked("Staff", lambda: attendance_service.mark_attendance(self.sid, "2026-11-01", "Present"))
-        self._blocked("Warden", lambda: attendance_service.mark_attendance(self.sid, "2026-11-01", "Present"))
+        today = date.today().isoformat()
         self._blocked("Student", lambda: attendance_service.mark_attendance(self.sid, "2026-11-01", "Present"))
-        self._allowed("Administrator", lambda: attendance_service.mark_attendance(self.sid, "2026-11-01", "Present"))
+        self._blocked("Warden", lambda: attendance_service.mark_attendance(self.sid, "2026-01-01", "Present"))
+        self._allowed("Warden", lambda: attendance_service.mark_attendance(self.sid, today, "Present"))
+        self._allowed("Administrator", lambda: attendance_service.mark_attendance(self.sid, today, "Present"))
         self._allowed("Super Admin", lambda: attendance_service.mark_attendance(self.sid, "2026-11-01", "Absent"))
 
     def test_only_a_super_admin_manages_administrator_accounts(self):

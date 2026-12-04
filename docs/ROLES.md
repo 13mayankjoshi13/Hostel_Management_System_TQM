@@ -72,3 +72,8 @@ Log in on the Staff tab. Each role opens on My Duty and sees only its own screen
 - Housekeeping Staff: Cleanliness complaints, daily floor cleaning checklist (Corridor, Washrooms, Common room, Stairs).
 - Students rate meals on My Mess. Warden, Administrator and Super Admin see Gate Log, Mess and Cleaning; Administrator and Super Admin edit the menu and checklist.
 - Specialists cannot see other complaint categories, attendance, fines, students or leaves. Staff, Warden and admins are unchanged.
+
+## Batch 89: Super Admin and Administrator split
+- Super Admin only: Security (unlock accounts, disable or enable, issue a temporary password that must be changed at next login, recent failed logins and lockouts), Backup (create, check, restore; a safety copy is made before every restore), Bug Tracker.
+- Administrator and Super Admin: Reports (Occupancy, Fee dues, Complaint performance, each exportable to CSV).
+- The last active Super Admin cannot be disabled; nobody can disable their own account.

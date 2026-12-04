@@ -42,6 +42,9 @@ from app.screens.student_home_screen import StudentHomeScreen
 from app.screens.hostel_map_screen import HostelMapScreen
 from app.screens.events_screen import EventsScreen
 from app.screens.duty_screen import DutyScreen
+from app.screens.reports_screen import ReportsScreen
+from app.screens.security_screen import SecurityScreen
+from app.screens.backup_screen import BackupScreen
 from app.screens.staff_log_screen import StaffLogScreen
 from app.screens.mess_screen import MessScreen
 from app.screens.my_mess_screen import MyMessScreen
@@ -77,6 +80,9 @@ _NAV_ITEMS = [
     ("Settings", "Settings", "gear"),
     ("Workers", "Workers", "users"),
     ("Bugs", "Bug Tracker", "bug"),
+    ("Reports", "Reports", "clipboard"),
+    ("Security", "Security", "key"),
+    ("Backup", "Backup", "grid"),
     ("Users", "User Management", "users"),
     ("MyRoom", "My Room", "home"),
     ("MyMess", "My Mess", "home"),
@@ -97,9 +103,9 @@ ROLE_SCREENS = {
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning"] + _COMMON,
     "Warden": ["Dashboard", "Students", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Notices", "Visitors", "Gate", "Mess", "Cleaning", "ShiftLog"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Visitors", "Gate", "Mess", "Cleaning", "Notices",
-                      "Workers", "Bugs", "Users"] + _COMMON,
+                      "Workers", "Reports", "Users"] + _COMMON,
     "Super Admin": ["Dashboard", "Students", "Rooms", "Allocation", "Complaints", "Leaves", "Fines", "Attendance", "Visitors", "Gate", "Mess", "Cleaning", "Notices",
-                    "Workers", "Bugs", "Users"] + _COMMON,
+                    "Workers", "Reports", "Security", "Backup", "Bugs", "Users"] + _COMMON,
 }
 
 
@@ -514,6 +520,9 @@ class MainWindow(tk.Tk):
         self.screens["Leaves"] = LeaveScreen(self.content, self.fonts)
         self.screens["Bugs"] = BugScreen(self.content, self.fonts)
         self.screens["Users"] = UserScreen(self.content, self.fonts)
+        self.screens["Reports"] = ReportsScreen(self.content, self.fonts)
+        self.screens["Security"] = SecurityScreen(self.content, self.fonts)
+        self.screens["Backup"] = BackupScreen(self.content, self.fonts)
         self.screens["MyRoom"] = MyRoomScreen(self.content, self.fonts)
         self.screens["MyComplaints"] = MyComplaintsScreen(self.content, self.fonts)
         self.screens["MyLeave"] = MyLeaveScreen(self.content, self.fonts)
