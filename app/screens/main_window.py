@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import care_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import finance_service, care_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -43,6 +43,9 @@ from app.screens.hostel_map_screen import HostelMapScreen
 from app.screens.events_screen import EventsScreen
 from app.screens.duty_screen import DutyScreen
 from app.screens.reports_screen import ReportsScreen
+from app.screens.fees_screen import FeesScreen
+from app.screens.dues_screen import DuesScreen
+from app.screens.deposits_screen import DepositsScreen
 from app.screens.discipline_screen import DisciplineScreen
 from app.screens.inspection_screen import InspectionScreen
 from app.screens.welfare_screen import WelfareScreen
@@ -73,6 +76,9 @@ _NAV_ITEMS = [
     ("Complaints", "Complaints", "chat"),
     ("Leaves", "Leave Tracking", "plane"),
     ("Fines", "Fines", "clipboard"),
+    ("Fees", "Fees", "clipboard"),
+    ("Dues", "Dues", "chat"),
+    ("Deposits", "Deposits", "key"),
     ("Notices", "Notices", "chat"),
     ("Attendance", "Attendance", "clipboard"),
     ("Discipline", "Discipline", "bug"),
@@ -108,7 +114,8 @@ ROLE_SCREENS = {
     "Security Staff": ["Duty", "ShiftLog", "Gate", "Visitors"] + _COMMON,
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning"] + _COMMON,
     "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Discipline", "Inspections", "Welfare", "Events", "Calendar"] + _COMMON,
-    "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Fines", "Reports", "Contacts"] + _COMMON,
+    "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Reports", "Contacts"] + _COMMON,
+    "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
     "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
 }
 # Every screen above belongs to exactly one role. Only these are shared on purpose:
@@ -468,6 +475,8 @@ class MainWindow(tk.Tk):
             if user["role"] == "Warden":
                 counts["Leaves"] = leave_service.pending_count()
                 counts["Welfare"] = care_service.summary()["followups_due"]
+            if user["role"] == "Accountant":
+                counts["Dues"] = finance_service.summary()["overdue_students"]
         except Exception:
             counts = {}
         for key, item in self._nav_items.items():
@@ -540,6 +549,9 @@ class MainWindow(tk.Tk):
         self.screens["MyLeave"] = MyLeaveScreen(self.content, self.fonts)
         self.screens["MyFines"] = MyFinesScreen(self.content, self.fonts)
         self.screens["Fines"] = FineScreen(self.content, self.fonts)
+        self.screens["Fees"] = FeesScreen(self.content, self.fonts)
+        self.screens["Dues"] = DuesScreen(self.content, self.fonts)
+        self.screens["Deposits"] = DepositsScreen(self.content, self.fonts)
         self.screens["Workers"] = WorkerScreen(self.content, self.fonts)
         self.screens["StudentHome"] = StudentHomeScreen(self.content, self.fonts, navigate=self.show_screen)
         self.screens["HostelMap"] = HostelMapScreen(self.content, self.fonts)

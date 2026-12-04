@@ -1,11 +1,11 @@
-"""Administrator reports centre: occupancy, dues, complaint performance, with CSV export."""
+"""Administrator reports centre: occupancy and complaint performance, with CSV export."""
 import csv
 
 from app.database.db import get_connection
 from app.utils import session
 from app.utils.logging_service import log_audit
 
-REPORTS = ("Occupancy", "Fee dues", "Complaint performance")
+REPORTS = ("Occupancy", "Complaint performance")
 
 
 def _guard():
@@ -37,15 +37,6 @@ def occupancy() -> list:
     return rows
 
 
-def fee_dues() -> list:
-    _guard()
-    return _rows("""
-        SELECT s.name AS student, s.registration_number AS reg_no, COUNT(f.fine_id) AS unpaid_items,
-               SUM(f.amount_paise) / 100.0 AS amount_due, MIN(f.created_at) AS oldest
-        FROM fines f JOIN students s ON s.student_id = f.student_id
-        WHERE f.status = 'Unpaid' GROUP BY s.student_id ORDER BY amount_due DESC""")
-
-
 def complaint_performance() -> list:
     _guard()
     return _rows("""
@@ -63,10 +54,6 @@ def build(name: str) -> tuple:
         data = occupancy()
         cols = ("Hostel", "Floor", "Rooms", "Beds", "Occupied", "Vacant", "Occupancy %")
         return cols, [(r["hostel"], r["floor"], r["rooms"], r["beds"], r["occupied"], r["vacant"], r["percent"]) for r in data]
-    if name == "Fee dues":
-        data = fee_dues()
-        return (("Student", "Reg. No", "Unpaid items", "Amount due (Rs)", "Oldest"),
-                [(r["student"], r["reg_no"], r["unpaid_items"], f"{r['amount_due']:.2f}", r["oldest"]) for r in data])
     if name == "Complaint performance":
         data = complaint_performance()
         return (("Category", "Total", "Resolved", "Pending", "Avg hours to resolve"),

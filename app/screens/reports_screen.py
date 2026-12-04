@@ -12,7 +12,7 @@ class ReportsScreen(tk.Frame):
     def __init__(self, parent, fonts):
         super().__init__(parent, bg=COLORS["background"])
         self.fonts = fonts
-        section_header(self, "Reports", "Occupancy, dues and complaint performance. Export any report to CSV.", fonts)
+        section_header(self, "Reports", "Occupancy and complaint performance. Export any report to CSV.", fonts)
         wrapper = tk.Frame(self, bg=COLORS["background"])
         wrapper.pack(fill="both", expand=True, padx=28, pady=(0, 20))
         self.panel = build_panel(wrapper, "Report", fonts)

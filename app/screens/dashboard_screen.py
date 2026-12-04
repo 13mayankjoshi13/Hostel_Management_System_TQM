@@ -10,7 +10,7 @@ from datetime import date, datetime
 from app.config import AUDIT_LOG_CSV
 from app.screens.calendar_widget import CalendarWidget, UpcomingList
 from app.services import (home_service, student_service, room_service, allocation_service, complaint_service,
-                           bug_service, leave_service, care_service, security_service, backup_service, report_service, worker_service)
+                           bug_service, leave_service, care_service, finance_service, security_service, backup_service, report_service, worker_service)
 from app.theme import (COLORS, Card, ScrollFrame, _round_rect, build_table, chip, icon_tile,
                         kpi_row, style_treeview_status_tags, make_clickable, show_detail_dialog)
 from app.utils import session
@@ -24,12 +24,15 @@ def _greeting() -> str:
 # What each role's home page shows. Tabs: rooms and notices are custom views, the rest are small tables.
 TABS = {
     "Super Admin": [("activity", "Recent activity"), ("security", "Security events")],
-    "Administrator": [("rooms", "Rooms"), ("dues", "Fee dues")],
+    "Administrator": [("rooms", "Rooms"), ("occupancy", "Occupancy by floor")],
+    "Accountant": [("overdue", "Overdue dues"), ("payments", "Recent payments")],
     "Warden": [("complaints", "Open complaints"), ("leaves", "Pending leaves")],
     "Staff": [("notices", "Notices"), ("workers", "Workers today")],
 }
 TABLES = {
-    "dues": (("Student", "Reg. No", "Unpaid items", "Amount due (Rs)"), (170, 100, 90, 120)),
+    "occupancy": (("Hostel", "Floor", "Beds", "Occupied", "Vacant", "Occupancy %"), (110, 60, 70, 80, 70, 100)),
+    "overdue": (("Student", "Reg. No", "Total due", "Days overdue", "Follow-ups"), (160, 100, 110, 100, 90)),
+    "payments": (("Paid on", "Student", "For", "Amount", "Method", "Receipt"), (130, 140, 110, 100, 90, 130)),
     "complaints": (("ID", "Student", "Category", "Status", "Assigned to"), (45, 150, 100, 90, 130)),
     "leaves": (("Student", "Room", "From", "To", "Reason"), (150, 70, 90, 90, 200)),
     "workers": (("Name", "Trade", "Today", "Open jobs"), (160, 110, 110, 90)),
@@ -157,8 +160,14 @@ class DashboardScreen(tk.Frame):
 
     @staticmethod
     def _table_rows(key):
-        if key == "dues":
-            return [(r["student"], r["reg_no"], r["unpaid_items"], f"{r['amount_due']:.2f}") for r in report_service.fee_dues()]
+        if key == "occupancy":
+            return [(r["hostel"], r["floor"], r["beds"], r["occupied"], r["vacant"], f"{r['percent']}%") for r in report_service.occupancy()]
+        if key == "overdue":
+            return [(d["student_name"], d["reg_no"], finance_service.rupees(d["total_due"]), d["days_overdue"], d["followups"])
+                    for d in finance_service.dues()]
+        if key == "payments":
+            return [(p["paid_at"], p["student_name"], p["what"], p["amount"], p["method"] or "-", p["receipt_number"] or "-")
+                    for p in finance_service.recent_payments()]
         if key == "complaints":
             return [(c["complaint_id"], c["student_name"], c["category"], c["status"], c["assigned_to"] or "-")
                     for c in complaint_service.get_all_complaints() if c["status"] in ("Open", "Assigned")]
@@ -225,6 +234,9 @@ class DashboardScreen(tk.Frame):
         catalog = [("Add student", "user", COLORS["accent"], "Students"),
                    ("Allocate room", "key", COLORS["teal"], "Allocation"),
                    ("Issue fine", "clipboard", COLORS["orange"], "Fines"),
+                   ("Record fee", "clipboard", COLORS["success"], "Fees"),
+                   ("Dues", "chat", COLORS["pink"], "Dues"),
+                   ("Deposits", "key", COLORS["accent"], "Deposits"),
                    ("Reports", "clipboard", COLORS["info"], "Reports"),
                    ("Complaints", "chat", COLORS["pink"], "Complaints"),
                    ("Record leave", "plane", COLORS["orange"], "Leaves"),
@@ -252,6 +264,10 @@ class DashboardScreen(tk.Frame):
             for w in (cell, tile, text):
                 w.bind("<Button-1>", lambda e, t=target: self._navigate(t))
 
+    @staticmethod
+    def _occupied_count(allocations, room_id):
+        return sum(1 for a in allocations if a["room_id"] == room_id)
+
     def _kpis_for(self, role):
         """(banner subtitle, rows of KPI tuples) built only from what this role owns."""
         C = COLORS
@@ -276,8 +292,7 @@ class DashboardScreen(tk.Frame):
             allocations = allocation_service.get_active_allocations()
             capacity = sum(r["capacity"] for r in rooms)
             occupancy = round(len(allocations) / capacity * 100) if capacity else 0
-            dues = report_service.fee_dues()
-            due_total = sum(d["amount_due"] for d in dues)
+            full_rooms = sum(1 for r in rooms if self._occupied_count(allocations, r["room_id"]) >= r["capacity"])
             self._rooms = rooms
             self._occupied = {}
             for al in allocations:
@@ -286,8 +301,17 @@ class DashboardScreen(tk.Frame):
                 [("Students", str(len(students)), "users", C["accent"], C["accent_soft"], go("Students")),
                  ("Beds occupied", f"{occupancy}%", "door", C["teal"], C["teal_soft"], go("Allocation")),
                  ("Vacant beds", str(max(0, capacity - len(allocations))), "key", C["success"], C["success_soft"], go("Allocation"))],
-                [("Students with dues", str(len(dues)), "clipboard", C["orange"], C["orange_soft"], go("Fines")),
-                 ("Total unpaid", f"Rs {due_total:,.0f}", "chat", C["pink"], C["pink_soft"], go("Fines"))]])
+                [("Rooms", str(len(rooms)), "door", C["info"], C["info_soft"], go("Rooms")),
+                 ("Full rooms", str(full_rooms), "key", C["orange"], C["orange_soft"], go("Allocation"))]])
+        if role == "Accountant":
+            f = finance_service.summary()
+            r = lambda paise: f"Rs {paise / 100:,.0f}"
+            return (f"{r(f['outstanding'])} outstanding from {f['overdue_students']} overdue students", [
+                [("Collected today", r(f["collected_today"]), "clipboard", C["success"], C["success_soft"], go("Fees")),
+                 ("Collected this month", r(f["collected_month"]), "calendar", C["info"], C["info_soft"], go("Fees")),
+                 ("Outstanding", r(f["outstanding"]), "chat", C["orange"], C["orange_soft"], go("Dues"))],
+                [("Overdue students", str(f["overdue_students"]), "bug", C["danger"], C["pink_soft"], go("Dues")),
+                 ("Deposits held", r(f["deposits_held"]), "key", C["accent"], C["accent_soft"], go("Deposits"))]])
         if role == "Warden":
             att = home_service.staff_home()["attendance"]
             complaints = complaint_service.get_all_complaints()

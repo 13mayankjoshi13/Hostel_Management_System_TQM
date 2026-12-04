@@ -3,7 +3,7 @@ import tkinter as tk
 import webbrowser
 from tkinter import ttk, messagebox
 
-from app.services import fine_service, student_service
+from app.services import fine_service, finance_service
 from app.utils import session
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
@@ -143,9 +143,9 @@ class FineScreen(tk.Frame):
                 f["payment_method"] or "—", f["receipt_number"] or "—"), tags=(status_tag(f["status"]),))
 
     def refresh(self):
-        if session.get_role() not in session.WARDEN_ROLES:
+        if session.get_role() not in session.FINANCE_ROLES:
             return
         self._student_options = {f"{s['name']} ({s['registration_number']})": s["student_id"]
-                                 for s in student_service.get_all_students()}
+                                 for s in finance_service.student_options()}
         self.student_combo["values"] = list(self._student_options.keys())
         self.refresh_table()

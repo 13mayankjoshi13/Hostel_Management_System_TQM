@@ -446,6 +446,46 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS fee_charges (
+            charge_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            head TEXT NOT NULL,
+            amount_paise INTEGER NOT NULL CHECK (amount_paise > 0),
+            due_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Unpaid',
+            paid_at TEXT,
+            method TEXT,
+            reference TEXT,
+            receipt_number TEXT UNIQUE,
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS dues_followups (
+            followup_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            note TEXT NOT NULL,
+            followed_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS deposits (
+            deposit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL UNIQUE,
+            amount_paise INTEGER NOT NULL CHECK (amount_paise > 0),
+            received_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Held',
+            refunded_on TEXT,
+            received_by TEXT NOT NULL,
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL

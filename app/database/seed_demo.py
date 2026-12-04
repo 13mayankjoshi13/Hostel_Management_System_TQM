@@ -265,6 +265,7 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
             ("maintenance_staff", "maint123", "Maintenance Staff", None),
             ("security_staff", "security123", "Security Staff", None),
             ("housekeeping_staff", "house123", "Housekeeping Staff", None),
+            ("accountant", "account123", "Accountant", None),
             ("student", "student123", "Student", demo_student_id),
             ("student_girl", "student123", "Student", girl_student_id),
             ("mayankjoshi13", "student123", "Student", demo_student_id),
@@ -574,6 +575,21 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
             if r:
                 cur.execute("INSERT INTO room_inspections (room_id, inspected_on, cleanliness, issues, result, inspected_by) "
                             "VALUES (?, date('now', '-3 days'), 3, 'Bins not emptied', 'Needs follow-up', 'warden')", (r["room_id"],))
+            conn.commit()
+
+        # 10d. Accountant demo data
+        cur.execute("SELECT COUNT(*) AS n FROM fee_charges")
+        if cur.fetchone()["n"] == 0:
+            for head, paise, due, status in (("Hostel rent", 450000, -20, "Unpaid"), ("Mess fee", 180000, 10, "Unpaid"),
+                                             ("Electricity", 35000, -40, "Paid")):
+                cur.execute("INSERT INTO fee_charges (student_id, head, amount_paise, due_date, status, created_by) "
+                            "VALUES (?, ?, ?, date('now', ? || ' days'), ?, 'accountant')", (demo_student_id, head, paise, str(due), status))
+            cur.execute("UPDATE fee_charges SET paid_at = datetime('now', '-30 days'), method = 'Cash', "
+                        "receipt_number = 'FEE-SEED-000001' WHERE status = 'Paid'")
+            cur.execute("INSERT OR IGNORE INTO deposits (student_id, amount_paise, received_on, received_by) "
+                        "VALUES (?, 500000, date('now', '-90 days'), 'accountant')", (demo_student_id,))
+            cur.execute("INSERT INTO dues_followups (student_id, note, followed_by) VALUES (?, 'Reminded in person, will pay by Friday', 'accountant')",
+                        (demo_student_id,))
             conn.commit()
 
         # 11. University Emergency Contacts & Gmail
