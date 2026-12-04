@@ -633,6 +633,14 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
                         "VALUES ('Parking', 'Minor', 'Unknown bike parked near the back gate overnight', 'security_staff', datetime('now', '-1 day'))")
             conn.commit()
 
+        # 10h. Student services demo data
+        cur.execute("SELECT COUNT(*) AS n FROM lost_found")
+        if cur.fetchone()["n"] == 0:
+            cur.execute("INSERT INTO lost_found (kind, description, location, handled_by) VALUES ('Found', 'Black umbrella', 'Mess hall', 'security_staff')")
+            cur.execute("INSERT INTO lost_found (kind, description, location, student_id) VALUES ('Lost', 'Blue water bottle', 'Playground', ?)", (demo_student_id,))
+            cur.execute("INSERT INTO laundry_orders (student_id, items, status, received_by) VALUES (?, 6, 'Washing', 'housekeeping_staff')", (demo_student_id,))
+            conn.commit()
+
         # 11. University Emergency Contacts & Gmail
         from app.services.emergency_service import seed_university_defaults
         seed_university_defaults()

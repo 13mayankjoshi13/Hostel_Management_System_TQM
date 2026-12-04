@@ -127,3 +127,10 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Housekeeping Staff: Supplies register (received, used, low-stock flag).
 - Mess Staff: Kitchen Stock register with purchase cost and this month's spending.
 - Each register accepts only its own role; stock cannot go below zero.
+
+## Batch 96: Student services (no new roles)
+- Student: My Services (request a room change, report a lost item and see items found at the desk, follow laundry bundles).
+- Administrator: Room Changes. Approving picks a vacant room and moves the student (old bed released, new one allocated; old bed restored if the new room is refused). Reject needs a reason. Badge = pending.
+- Security Staff: Lost and Found (log found items, hand back to a student, close). Badge = open entries.
+- Housekeeping Staff: Laundry (receive a bundle of 1-30 items, then Washing, Ready, Collected). Badge = bundles ready.
+- One pending room change per student. Outing requests stay with the existing Leaves; roommate feedback not built.

@@ -344,7 +344,7 @@ _HEADER_ICONS = {
     "Attendance": "clipboard", "Hostel Events": "calendar", "Wardens & Emergency": "users", "Settings": "gear",
     "My Room": "home", "My Complaints": "chat", "My Leave": "plane", "My Fines": "clipboard",
     "My Notices": "chat", "My Details": "user", "Calendar": "calendar",
-    "Fees": "clipboard", "Dues": "chat", "Deposits": "key", "Discipline": "bug", "Inspections": "door", "Welfare": "user", "Sick Room": "user", "Parcels": "key", "Work Orders": "clipboard", "Parts": "key", "Patrol": "door", "Incidents": "bug", "Supplies": "key", "Kitchen Stock": "key", "Document Requests": "clipboard", "Expected Visitors": "users", "My Desk": "key", "Medicines": "clipboard", "Certificates": "clipboard", "Reports": "clipboard", "Security": "key", "Backup": "grid", "Visitors": "users", "My Duty": "grid", "Mess": "clipboard", "My Mess": "home", "Gate Log": "key", "Cleaning": "clipboard",
+    "Fees": "clipboard", "Dues": "chat", "Deposits": "key", "Discipline": "bug", "Inspections": "door", "Welfare": "user", "Sick Room": "user", "Parcels": "key", "Room Changes": "door", "Lost and Found": "key", "Laundry": "clipboard", "My Services": "grid", "Work Orders": "clipboard", "Parts": "key", "Patrol": "door", "Incidents": "bug", "Supplies": "key", "Kitchen Stock": "key", "Document Requests": "clipboard", "Expected Visitors": "users", "My Desk": "key", "Medicines": "clipboard", "Certificates": "clipboard", "Reports": "clipboard", "Security": "key", "Backup": "grid", "Visitors": "users", "My Duty": "grid", "Mess": "clipboard", "My Mess": "home", "Gate Log": "key", "Cleaning": "clipboard",
 }
 
 

@@ -634,6 +634,45 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS room_change_requests (
+            request_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            from_room_id INTEGER NOT NULL REFERENCES rooms(room_id),
+            to_room_id INTEGER REFERENCES rooms(room_id),
+            reason TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending','Approved','Rejected','Withdrawn')),
+            note TEXT,
+            decided_by TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            decided_at TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS lost_found (
+            item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL CHECK (kind IN ('Lost','Found')),
+            description TEXT NOT NULL,
+            location TEXT NOT NULL,
+            student_id INTEGER REFERENCES students(student_id),
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','Returned','Closed')),
+            handled_by TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            closed_at TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS laundry_orders (
+            order_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            items INTEGER NOT NULL CHECK (items BETWEEN 1 AND 30),
+            status TEXT NOT NULL DEFAULT 'Received' CHECK (status IN ('Received','Washing','Ready','Collected')),
+            received_by TEXT NOT NULL,
+            received_at TEXT NOT NULL DEFAULT (datetime('now')),
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
