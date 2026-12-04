@@ -1,4 +1,5 @@
 """Summary strips: correct numbers per role, and every screen still opens. Skipped when no display is available."""
+from tests.finance_helper import as_accountant
 import os
 import tempfile
 import tkinter as tk
@@ -29,7 +30,7 @@ class TestPageStats(unittest.TestCase):
         student_service.add_student("Arjun Rao", "AB1001", "9876543201")
         room = room_service.add_room("G101", "Double", 2, 0, "Girls")
         allocation_service.allocate_room(self.s1, room)
-        fine_service.issue_fine(self.s1, 250, "Late return")
+        as_accountant(fine_service.issue_fine, self.s1, 250, "Late return")
         notice_service.send_notice("Water cut", "No water at noon", "All")
         from app.screens.main_window import MainWindow
 
@@ -78,6 +79,11 @@ class TestPageStats(unittest.TestCase):
         self.assertEqual((students["Students"], students["With a room"], students["Without a room"],
                           students["Gender not set"]), ("2", "1", "1", "1"))
         self.assertEqual(self._values("Rooms")["Beds"], "2")
+        from app.utils import session
+        session.set_session("acc", "Accountant")
+        self.window._user = {"username": "acc", "role": "Accountant"}
+        self.window._enter_user_ui(self.window._user)
+        self.window.show_screen("Fines")
         self.assertEqual(self._values("Fines")["Unpaid fines"], "1")
         self.assertEqual(self._values("Allocation")["Beds free"], "1")
 

@@ -156,7 +156,7 @@ class TestSpecialistStaff(unittest.TestCase):
             for child in window.winfo_children():
                 if child.winfo_class() == "Toplevel":
                     child.destroy()
-            for role in ("Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Warden", "Administrator"):
+            for role in ("Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Warden", "Administrator", "Accountant"):
                 session.set_session("u_" + role, role, None)
                 window._user = {"username": "u_" + role, "role": role}
                 window._enter_user_ui(window._user)

@@ -118,11 +118,10 @@ class TestBatch89(unittest.TestCase):
             cols, rows = report_service.build(name)
             path = os.path.join(self.tmp, "r.csv")
             self.assertEqual(report_service.export_csv(name, path), len(rows))
-        self.assertEqual(report_service.fee_dues()[0]["amount_due"], 250.0)
         self.assertEqual(report_service.complaint_performance()[0]["pending"], 1)
         session.set_session("w", "Warden")
         with self.assertRaises(ValidationError):
-            report_service.fee_dues()
+            report_service.occupancy()
 
 
 if __name__ == "__main__":

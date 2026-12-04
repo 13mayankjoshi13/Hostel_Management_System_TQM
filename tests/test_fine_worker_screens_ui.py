@@ -1,4 +1,5 @@
 """Fines, My Fines and Workers screens build, refresh and show data. Skipped when no display is available."""
+from tests.finance_helper import as_accountant
 import os
 import tempfile
 import tkinter as tk
@@ -51,9 +52,10 @@ class TestNewScreens(unittest.TestCase):
 
         apply_theme(self.root)
         sid = student_service.add_student("Ravi Kumar", "AB1234", "9876543210")
-        fine_service.issue_fine(sid, "250", "Late return after curfew")
+        as_accountant(fine_service.issue_fine, sid, "250", "Late return after curfew")
         worker_service.add_worker("Ramesh Yadav", "Electrician", "9876543210")
         fines, workers = FineScreen(self.root, get_fonts()), WorkerScreen(self.root, get_fonts())
+        as_accountant(fines.refresh)
         self.assertEqual(len(fines.tree.get_children()), 1)
         self.assertEqual(len(workers.tree.get_children()), 1)
         session.set_session("ravi", "Student", sid)
@@ -65,9 +67,9 @@ class TestNewScreens(unittest.TestCase):
         self.assertNotIn("Workers", _allowed_screens("Student"))
         for role in ("Super Admin", "Administrator", "Warden", "Staff"):
             self.assertNotIn("MyFines", _allowed_screens(role))
-        self.assertIn("Fines", _allowed_screens("Administrator"))
+        self.assertIn("Fines", _allowed_screens("Accountant"))
         self.assertIn("Workers", _allowed_screens("Staff"))
-        for role in ("Super Admin", "Warden", "Staff"):
+        for role in ("Super Admin", "Administrator", "Warden", "Staff"):
             self.assertNotIn("Fines", _allowed_screens(role))
         for role in ("Super Admin", "Administrator", "Warden"):
             self.assertNotIn("Workers", _allowed_screens(role))

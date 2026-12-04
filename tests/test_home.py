@@ -1,4 +1,5 @@
 import os
+from tests.finance_helper import as_accountant
 import tempfile
 import unittest
 from datetime import date, timedelta
@@ -41,8 +42,8 @@ class TestHome(unittest.TestCase):
         today = date.today().isoformat()
         attendance_service.mark_attendance(self.girl, today, "Present")
         attendance_service.mark_attendance(self.other, today, "Absent")
-        fine_service.issue_fine(self.girl, 100, "Late return")
-        fine_service.issue_fine(self.other, 500, "Damage")
+        as_accountant(fine_service.issue_fine, self.girl, 100, "Late return")
+        as_accountant(fine_service.issue_fine, self.other, 500, "Damage")
         warden_service.add_warden("Sunita Devi", "Female", "9876500001", "Girls Hostel")
         warden_service.add_warden("Ravi Kumar", "Male", "9876500002", "Boys Hostel")
         emergency_service.seed_defaults()
