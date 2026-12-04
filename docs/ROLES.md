@@ -82,7 +82,7 @@ Log in on the Staff tab. Each role opens on My Duty and sees only its own screen
 | Role | Screens |
 |---|---|
 | Super Admin | Dashboard (accounts, security, backups), User Management, Security, Backup, Bug Tracker; Settings tabs Audit log and Quality Monitoring |
-| Administrator | Dashboard (students, beds, dues), Students, Rooms, Room Allocation, Fines, Reports, Wardens & Emergency (contacts); Settings tabs Hostel Timings and Data download |
+| Administrator | Dashboard (students, beds, rooms), Students, Rooms, Room Allocation, Reports, Wardens & Emergency (contacts); Settings tabs Hostel Timings and Data download |
 | Warden | Dashboard (complaints, leaves, attendance), Hostel Map, Complaints, Leave Tracking, Attendance, Hostel Events, Calendar |
 | Staff | Dashboard (workers, notices), Notices, Workers |
 | Mess Staff | My Duty, Shift Log, Mess |
@@ -97,3 +97,11 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Inspections: record room checks (cleanliness 1-5, result, issues); lists occupied rooms not inspected in 14 days.
 - Welfare: private notes with follow-up dates; overdue follow-ups show on the Welfare sidebar badge and the dashboard.
 - Dashboard shows Open cases and Follow-ups due. Care services accept the Warden role only.
+
+## Batch 92: Accountant (new role, Staff login tab)
+- Owns Fines (moved from Administrator), Fees, Dues, Deposits. Test account: accountant / account123.
+- Fees: raise a charge (Hostel rent, Mess fee, Electricity, Maintenance fund, Other) for one student or for every student with a room (never twice); record payment by Cash, UPI, Bank transfer or Card with a transaction reference; receipt number FEE-year-number; waive.
+- Dues: unpaid fees and fines per student, oldest first, days overdue, follow-up log (what was done and when). Sidebar badge = overdue students.
+- Deposits: receive one deposit per student; refund only after check-out and with nothing owed.
+- Dashboard: collected today and this month, outstanding, overdue students, deposits held.
+- Administrator keeps Reports (Occupancy, Complaint performance); Fee dues moved to the Accountant's Dues screen.
