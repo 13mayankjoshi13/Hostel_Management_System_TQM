@@ -1,6 +1,5 @@
-## Batch 93: Medical Officer
-- New role "Medical Officer" (Staff login tab); account medical_officer / medical123.
-- New: health_service (Medical Officer only), sick_room/medicines/certificates screens, tables health_visits, medicine_stock, medicine_issues, medical_certificates.
-- Dashboard, sidebar badges (resting, low stock), seed data, tests/test_batch93.py (5 tests), docs/ROLES.md.
-- Tests: 373 run, all pass. Quality metrics: not measured.
-- Known gaps: students cannot see their own certificates yet; Staff role still thin until Batch 94.
+## Batch 93: Health tools for the Warden (no new role)
+- Sick Room, Medicines, Certificates owned by Warden; health_service is Warden-only. No Medical Officer role.
+- Tables health_visits, medicine_stock, medicine_issues, medical_certificates; Warden dashboard row and sidebar badges; seed data; tests/test_batch93.py.
+- Roadmap: no more new roles (Parent and Quality Auditor dropped). Tests: 373 pass. Quality metrics: not measured.
+- Gap: students cannot see their certificates yet.
