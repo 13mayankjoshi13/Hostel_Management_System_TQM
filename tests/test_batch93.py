@@ -1,4 +1,4 @@
-"""Batch 93: the Medical Officer role."""
+"""Batch 93: health tools belong to the Warden."""
 import os
 import tempfile
 import unittest
@@ -20,7 +20,7 @@ class TestHealth(unittest.TestCase):
         from app.services import student_service
         session.set_session("admin", "Administrator")
         self.sid = student_service.add_student("Arjun Rao", "AB1001", "9876543201", "Male")
-        session.set_session("doc", "Medical Officer")
+        session.set_session("warden", "Warden")
 
     def tearDown(self):
         import app.config as config
@@ -33,11 +33,11 @@ class TestHealth(unittest.TestCase):
     def _day(self, n):
         return (date.today() + timedelta(days=n)).isoformat()
 
-    def test_only_medical_officer_can_use_health_service(self):
+    def test_only_warden_can_use_health_service(self):
         from app.services import health_service as h
         from app.utils import session
         from app.utils.validation import ValidationError
-        for role in ("Warden", "Administrator", "Accountant", "Staff", "Super Admin", "Student"):
+        for role in ("Administrator", "Accountant", "Staff", "Super Admin", "Student"):
             session.set_session("x", role, self.sid if role == "Student" else None)
             with self.assertRaises(ValidationError):
                 h.summary()
@@ -97,15 +97,15 @@ class TestHealth(unittest.TestCase):
         with self.assertRaises(ValidationError):
             h.issue_certificate(self.sid, self._day(-30), self._day(-28), "Back-dated far")
 
-    def test_role_is_creatable_and_owns_its_screens(self):
+    def test_screens_belong_to_warden_and_no_medical_role_exists(self):
         from app.services import auth_service
-        from app.utils.validation import validate_role
+        from app.utils.validation import validate_role, ValidationError
         from app.screens.main_window import ROLE_SCREENS
-        self.assertIn("Medical Officer", auth_service.LOGIN_PANELS["Staff"])
-        validate_role("Medical Officer")
+        self.assertNotIn("Medical Officer", auth_service.LOGIN_PANELS["Staff"])
+        with self.assertRaises(ValidationError):
+            validate_role("Medical Officer")
         for key in ("SickRoom", "Medicines", "Certificates"):
-            owners = [r for r, s in ROLE_SCREENS.items() if key in s]
-            self.assertEqual(owners, ["Medical Officer"])
+            self.assertEqual([r for r, s in ROLE_SCREENS.items() if key in s], ["Warden"])
 
 
 if __name__ == "__main__":
