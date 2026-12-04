@@ -486,6 +486,54 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS health_visits (
+            visit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            complaint TEXT NOT NULL,
+            diagnosis TEXT NOT NULL,
+            treatment TEXT NOT NULL,
+            outcome TEXT NOT NULL,
+            visited_at TEXT NOT NULL DEFAULT (datetime('now')),
+            discharged_at TEXT,
+            seen_by TEXT NOT NULL,
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS medicine_stock (
+            medicine_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL UNIQUE,
+            unit TEXT NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity >= 0),
+            reorder_level INTEGER NOT NULL DEFAULT 10,
+            expiry_date TEXT NOT NULL
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS medicine_issues (
+            issue_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            visit_id INTEGER NOT NULL,
+            medicine_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL CHECK (quantity > 0),
+            issued_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (visit_id) REFERENCES health_visits(visit_id),
+            FOREIGN KEY (medicine_id) REFERENCES medicine_stock(medicine_id)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS medical_certificates (
+            cert_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            from_date TEXT NOT NULL,
+            to_date TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            issued_by TEXT NOT NULL,
+            issued_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL

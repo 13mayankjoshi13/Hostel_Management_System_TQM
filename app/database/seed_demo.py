@@ -266,6 +266,7 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
             ("security_staff", "security123", "Security Staff", None),
             ("housekeeping_staff", "house123", "Housekeeping Staff", None),
             ("accountant", "account123", "Accountant", None),
+            ("medical_officer", "medical123", "Medical Officer", None),
             ("student", "student123", "Student", demo_student_id),
             ("student_girl", "student123", "Student", girl_student_id),
             ("mayankjoshi13", "student123", "Student", demo_student_id),
@@ -590,6 +591,20 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
                         "VALUES (?, 500000, date('now', '-90 days'), 'accountant')", (demo_student_id,))
             cur.execute("INSERT INTO dues_followups (student_id, note, followed_by) VALUES (?, 'Reminded in person, will pay by Friday', 'accountant')",
                         (demo_student_id,))
+            conn.commit()
+
+        # 10e. Medical Officer demo data
+        cur.execute("SELECT COUNT(*) AS n FROM medicine_stock")
+        if cur.fetchone()["n"] == 0:
+            for name, unit, qty, reorder, days in (("Paracetamol 500mg", "tablets", 120, 40, 300), ("ORS sachets", "sachets", 8, 15, 200),
+                                                   ("Cetirizine 10mg", "tablets", 60, 20, 20), ("Antacid", "tablets", 90, 30, 400)):
+                cur.execute("INSERT INTO medicine_stock (name, unit, quantity, reorder_level, expiry_date) "
+                            "VALUES (?, ?, ?, ?, date('now', ? || ' days'))", (name, unit, qty, reorder, str(days)))
+            cur.execute("INSERT INTO health_visits (student_id, complaint, diagnosis, treatment, outcome, seen_by) "
+                        "VALUES (?, 'Fever and headache', 'Viral fever', 'Paracetamol, rest', 'Resting in sick room', 'medical_officer')",
+                        (demo_student_id,))
+            cur.execute("INSERT INTO medical_certificates (student_id, from_date, to_date, reason, issued_by) "
+                        "VALUES (?, date('now'), date('now', '+2 days'), 'Viral fever, rest advised', 'medical_officer')", (demo_student_id,))
             conn.commit()
 
         # 11. University Emergency Contacts & Gmail

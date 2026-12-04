@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import finance_service, care_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import finance_service, care_service, health_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -49,6 +49,9 @@ from app.screens.deposits_screen import DepositsScreen
 from app.screens.discipline_screen import DisciplineScreen
 from app.screens.inspection_screen import InspectionScreen
 from app.screens.welfare_screen import WelfareScreen
+from app.screens.sick_room_screen import SickRoomScreen
+from app.screens.medicines_screen import MedicinesScreen
+from app.screens.certificates_screen import CertificatesScreen
 from app.screens.security_screen import SecurityScreen
 from app.screens.backup_screen import BackupScreen
 from app.screens.staff_log_screen import StaffLogScreen
@@ -84,6 +87,9 @@ _NAV_ITEMS = [
     ("Discipline", "Discipline", "bug"),
     ("Inspections", "Inspections", "door"),
     ("Welfare", "Welfare", "user"),
+    ("SickRoom", "Sick Room", "user"),
+    ("Medicines", "Medicines", "clipboard"),
+    ("Certificates", "Certificates", "clipboard"),
     ("Visitors", "Visitors", "users"),
     ("Gate", "Gate Log", "key"),
     ("Mess", "Mess", "clipboard"),
@@ -116,6 +122,7 @@ ROLE_SCREENS = {
     "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Discipline", "Inspections", "Welfare", "Events", "Calendar"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "Reports", "Contacts"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
+    "Medical Officer": ["Dashboard", "SickRoom", "Medicines", "Certificates"] + _COMMON,
     "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
 }
 # Every screen above belongs to exactly one role. Only these are shared on purpose:
@@ -475,6 +482,9 @@ class MainWindow(tk.Tk):
             if user["role"] == "Warden":
                 counts["Leaves"] = leave_service.pending_count()
                 counts["Welfare"] = care_service.summary()["followups_due"]
+            if user["role"] == "Medical Officer":
+                counts["SickRoom"] = health_service.summary()["resting"]
+                counts["Medicines"] = health_service.summary()["low_stock"]
             if user["role"] == "Accountant":
                 counts["Dues"] = finance_service.summary()["overdue_students"]
         except Exception:
@@ -542,6 +552,9 @@ class MainWindow(tk.Tk):
         self.screens["Discipline"] = DisciplineScreen(self.content, self.fonts)
         self.screens["Inspections"] = InspectionScreen(self.content, self.fonts)
         self.screens["Welfare"] = WelfareScreen(self.content, self.fonts)
+        self.screens["SickRoom"] = SickRoomScreen(self.content, self.fonts)
+        self.screens["Medicines"] = MedicinesScreen(self.content, self.fonts)
+        self.screens["Certificates"] = CertificatesScreen(self.content, self.fonts)
         self.screens["Security"] = SecurityScreen(self.content, self.fonts)
         self.screens["Backup"] = BackupScreen(self.content, self.fonts)
         self.screens["MyRoom"] = MyRoomScreen(self.content, self.fonts)

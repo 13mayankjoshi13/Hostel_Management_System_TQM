@@ -10,7 +10,7 @@ from datetime import date, datetime
 from app.config import AUDIT_LOG_CSV
 from app.screens.calendar_widget import CalendarWidget, UpcomingList
 from app.services import (home_service, student_service, room_service, allocation_service, complaint_service,
-                           bug_service, leave_service, care_service, finance_service, security_service, backup_service, report_service, worker_service)
+                           bug_service, leave_service, care_service, health_service, finance_service, security_service, backup_service, report_service, worker_service)
 from app.theme import (COLORS, Card, ScrollFrame, _round_rect, build_table, chip, icon_tile,
                         kpi_row, style_treeview_status_tags, make_clickable, show_detail_dialog)
 from app.utils import session
@@ -27,6 +27,7 @@ TABS = {
     "Administrator": [("rooms", "Rooms"), ("occupancy", "Occupancy by floor")],
     "Accountant": [("overdue", "Overdue dues"), ("payments", "Recent payments")],
     "Warden": [("complaints", "Open complaints"), ("leaves", "Pending leaves")],
+    "Medical Officer": [("resting", "In sick room now"), ("stock", "Stock to watch")],
     "Staff": [("notices", "Notices"), ("workers", "Workers today")],
 }
 TABLES = {
@@ -36,6 +37,8 @@ TABLES = {
     "complaints": (("ID", "Student", "Category", "Status", "Assigned to"), (45, 150, 100, 90, 130)),
     "leaves": (("Student", "Room", "From", "To", "Reason"), (150, 70, 90, 90, 200)),
     "workers": (("Name", "Trade", "Today", "Open jobs"), (160, 110, 110, 90)),
+    "resting": (("Student", "Complaint", "Diagnosis", "Seen"), (170, 150, 150, 130)),
+    "stock": (("Medicine", "In stock", "Expiry", "Flag"), (180, 100, 110, 120)),
     "security": (("Time", "Action", "User", "Details"), (140, 110, 90, 300)),
 }
 
@@ -176,6 +179,12 @@ class DashboardScreen(tk.Frame):
                     for l in leave_service.get_all_leaves() if l["status"] == "Pending"]
         if key == "workers":
             return [(w["name"], w["trade"], w["today"], w["open_jobs"]) for w in worker_service.get_workers(active_only=True)]
+        if key == "resting":
+            return [(v["student_name"], v["complaint"], v["diagnosis"], v["visited_at"])
+                    for v in health_service.list_visits(resting_only=True)]
+        if key == "stock":
+            return [(m["name"], f"{m['quantity']} {m['unit']}", m["expiry_date"], m["note"])
+                    for m in health_service.list_medicines() if m["note"]]
         if key == "security":
             return [(e.get("timestamp", ""), e.get("action", ""), e.get("user", ""), e.get("details", ""))
                     for e in security_service.recent_events(40)]
@@ -244,6 +253,9 @@ class DashboardScreen(tk.Frame):
                    ("Discipline", "bug", COLORS["pink"], "Discipline"),
                    ("Inspections", "door", COLORS["teal"], "Inspections"),
                    ("Welfare", "user", COLORS["info"], "Welfare"),
+                   ("Sick room", "user", COLORS["pink"], "SickRoom"),
+                   ("Medicines", "clipboard", COLORS["success"], "Medicines"),
+                   ("Certificates", "clipboard", COLORS["info"], "Certificates"),
                    ("Hostel map", "door", COLORS["teal"], "HostelMap"),
                    ("Send notice", "chat", COLORS["info"], "Notices"),
                    ("Workers", "users", COLORS["teal"], "Workers"),
@@ -329,6 +341,14 @@ class DashboardScreen(tk.Frame):
                  ("Absent today", str(att["Absent"]), "chat", C["pink"], C["pink_soft"], go("Attendance")),
                  ("Not marked today", str(att["Unmarked"]), "clipboard", C["orange"], C["orange_soft"], go("Attendance")),
                  ("Follow-ups due", str(care["followups_due"]), "user", C["info"], C["info_soft"], go("Welfare"))]])
+        if role == "Medical Officer":
+            h = health_service.summary()
+            return (f"{h['resting']} resting in the sick room, {h['low_stock']} medicines low", [
+                [("In sick room", str(h["resting"]), "user", C["pink"], C["pink_soft"], go("SickRoom")),
+                 ("Visits today", str(h["visits_today"]), "clipboard", C["info"], C["info_soft"], go("SickRoom")),
+                 ("Certificates this month", str(h["certificates_month"]), "clipboard", C["accent"], C["accent_soft"], go("Certificates"))],
+                [("Low stock", str(h["low_stock"]), "key", C["orange"], C["orange_soft"], go("Medicines")),
+                 ("Expired / expiring", str(h["expiry_issues"]), "bug", C["danger"], C["pink_soft"], go("Medicines"))]])
         workers = worker_service.get_workers(active_only=True)
         notices = home_service.staff_home()["notices"]
         return (f"{len(workers)} workers on the roll, {len(notices)} recent notices", [
