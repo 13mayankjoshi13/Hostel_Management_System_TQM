@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import finance_service, care_service, health_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import finance_service, care_service, health_service, frontdesk_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -50,6 +50,10 @@ from app.screens.discipline_screen import DisciplineScreen
 from app.screens.inspection_screen import InspectionScreen
 from app.screens.welfare_screen import WelfareScreen
 from app.screens.sick_room_screen import SickRoomScreen
+from app.screens.parcels_screen import ParcelsScreen
+from app.screens.desk_requests_screen import DeskRequestsScreen
+from app.screens.expected_visitors_screen import ExpectedVisitorsScreen
+from app.screens.my_desk_screen import MyDeskScreen
 from app.screens.medicines_screen import MedicinesScreen
 from app.screens.certificates_screen import CertificatesScreen
 from app.screens.security_screen import SecurityScreen
@@ -88,6 +92,10 @@ _NAV_ITEMS = [
     ("Inspections", "Inspections", "door"),
     ("Welfare", "Welfare", "user"),
     ("SickRoom", "Sick Room", "user"),
+    ("Parcels", "Parcels", "key"),
+    ("DeskRequests", "Document Requests", "clipboard"),
+    ("Expected", "Expected Visitors", "users"),
+    ("MyDesk", "My Desk", "key"),
     ("Medicines", "Medicines", "clipboard"),
     ("Certificates", "Certificates", "clipboard"),
     ("Visitors", "Visitors", "users"),
@@ -113,8 +121,8 @@ _NAV_ITEMS = [
 
 _COMMON = ["Settings"]
 ROLE_SCREENS = {
-    "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyNotices", "MyDetails"] + _COMMON,
-    "Staff": ["Dashboard", "Notices", "Workers"] + _COMMON,
+    "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyDesk", "MyNotices", "MyDetails"] + _COMMON,
+    "Staff": ["Dashboard", "Parcels", "DeskRequests", "Expected", "Notices", "Workers"] + _COMMON,
     "Mess Staff": ["Duty", "ShiftLog", "Mess"] + _COMMON,
     "Maintenance Staff": ["Duty", "ShiftLog"] + _COMMON,
     "Security Staff": ["Duty", "ShiftLog", "Gate", "Visitors"] + _COMMON,
@@ -484,6 +492,11 @@ class MainWindow(tk.Tk):
                 health = health_service.summary()
                 counts["SickRoom"] = health["resting"]
                 counts["Medicines"] = health["low_stock"]
+            if user["role"] == "Staff":
+                desk = frontdesk_service.summary()
+                counts["Parcels"] = desk["parcels_waiting"]
+                counts["DeskRequests"] = desk["requests_pending"]
+                counts["Expected"] = desk["visitors_today"]
             if user["role"] == "Accountant":
                 counts["Dues"] = finance_service.summary()["overdue_students"]
         except Exception:
@@ -552,6 +565,10 @@ class MainWindow(tk.Tk):
         self.screens["Inspections"] = InspectionScreen(self.content, self.fonts)
         self.screens["Welfare"] = WelfareScreen(self.content, self.fonts)
         self.screens["SickRoom"] = SickRoomScreen(self.content, self.fonts)
+        self.screens["Parcels"] = ParcelsScreen(self.content, self.fonts)
+        self.screens["DeskRequests"] = DeskRequestsScreen(self.content, self.fonts)
+        self.screens["Expected"] = ExpectedVisitorsScreen(self.content, self.fonts)
+        self.screens["MyDesk"] = MyDeskScreen(self.content, self.fonts)
         self.screens["Medicines"] = MedicinesScreen(self.content, self.fonts)
         self.screens["Certificates"] = CertificatesScreen(self.content, self.fonts)
         self.screens["Security"] = SecurityScreen(self.content, self.fonts)

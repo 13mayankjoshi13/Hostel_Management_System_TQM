@@ -534,6 +534,45 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS parcels (
+            parcel_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            sender TEXT NOT NULL,
+            description TEXT NOT NULL,
+            received_by TEXT NOT NULL,
+            received_at TEXT NOT NULL DEFAULT (datetime('now')),
+            collected_at TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS desk_requests (
+            request_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            kind TEXT NOT NULL,
+            purpose TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending','Ready','Issued','Rejected')),
+            note TEXT,
+            source TEXT NOT NULL DEFAULT 'Student',
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            handled_by TEXT,
+            handled_at TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS visitor_preapprovals (
+            approval_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            visitor_name TEXT NOT NULL,
+            relation TEXT NOT NULL,
+            visit_date TEXT NOT NULL,
+            purpose TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Expected' CHECK (status IN ('Expected','Cancelled')),
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL

@@ -113,3 +113,10 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Certificates: rest certificates up to 30 days, start no more than 7 days back.
 - Warden dashboard: in sick room, low stock, expired/expiring, certificates this month; sidebar badges for residents resting and low stock.
 - Health service accepts the Warden role only. Students do not yet see their certificates.
+
+## Batch 94: Staff front desk (Staff role, no new role)
+- Parcels: log a parcel for a student, mark it handed over; parcels waiting 3+ days shown in red. Sidebar badge = parcels waiting.
+- Document Requests: Bonafide, NOC, hostel leaving certificate, ID card replacement, room allotment letter. Students raise them on My Desk, staff can add walk-ins; Pending to Ready to Issued, or Rejected with a reason; one open request per document per student.
+- Expected Visitors: pre-approve a visitor up to 30 days ahead, cancel upcoming ones. Badge = visitors today. Security's Visitors screen is separate and unchanged.
+- Student gets My Desk (read of own parcels, requests, approved visitors; can raise a request). Staff dashboard: parcels waiting, open requests, visitors today.
+- Front-desk service accepts Staff only, except raise_request and my_desk for the student's own records.

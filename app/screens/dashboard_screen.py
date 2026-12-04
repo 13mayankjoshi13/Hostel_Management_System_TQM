@@ -10,7 +10,7 @@ from datetime import date, datetime
 from app.config import AUDIT_LOG_CSV
 from app.screens.calendar_widget import CalendarWidget, UpcomingList
 from app.services import (home_service, student_service, room_service, allocation_service, complaint_service,
-                           bug_service, leave_service, care_service, health_service, finance_service, security_service, backup_service, report_service, worker_service)
+                           bug_service, leave_service, care_service, health_service, frontdesk_service, finance_service, security_service, backup_service, report_service, worker_service)
 from app.theme import (COLORS, Card, ScrollFrame, _round_rect, build_table, chip, icon_tile,
                         kpi_row, style_treeview_status_tags, make_clickable, show_detail_dialog)
 from app.utils import session
@@ -27,7 +27,7 @@ TABS = {
     "Administrator": [("rooms", "Rooms"), ("occupancy", "Occupancy by floor")],
     "Accountant": [("overdue", "Overdue dues"), ("payments", "Recent payments")],
     "Warden": [("complaints", "Open complaints"), ("leaves", "Pending leaves"), ("resting", "In sick room now"), ("stock", "Stock to watch")],
-    "Staff": [("notices", "Notices"), ("workers", "Workers today")],
+    "Staff": [("parcels", "Parcels waiting"), ("requests", "Open requests"), ("notices", "Notices"), ("workers", "Workers today")],
 }
 TABLES = {
     "occupancy": (("Hostel", "Floor", "Beds", "Occupied", "Vacant", "Occupancy %"), (110, 60, 70, 80, 70, 100)),
@@ -38,6 +38,8 @@ TABLES = {
     "workers": (("Name", "Trade", "Today", "Open jobs"), (160, 110, 110, 90)),
     "resting": (("Student", "Complaint", "Diagnosis", "Seen"), (170, 150, 150, 130)),
     "stock": (("Medicine", "In stock", "Expiry", "Flag"), (180, 100, 110, 120)),
+    "parcels": (("Student", "Sender", "Description", "Received", "Days waiting"), (150, 120, 180, 130, 90)),
+    "requests": (("Student", "Document", "Purpose", "Status", "From"), (150, 190, 170, 80, 70)),
     "security": (("Time", "Action", "User", "Details"), (140, 110, 90, 300)),
 }
 
@@ -184,6 +186,11 @@ class DashboardScreen(tk.Frame):
         if key == "stock":
             return [(m["name"], f"{m['quantity']} {m['unit']}", m["expiry_date"], m["note"])
                     for m in health_service.list_medicines() if m["note"]]
+        if key == "parcels":
+            return [(p["student_name"], p["sender"], p["description"], p["received_at"], p["days_waiting"])
+                    for p in frontdesk_service.list_parcels(waiting_only=True)]
+        if key == "requests":
+            return [(r["student_name"], r["kind"], r["purpose"], r["status"], r["source"]) for r in frontdesk_service.list_requests(open_only=True)]
         if key == "security":
             return [(e.get("timestamp", ""), e.get("action", ""), e.get("user", ""), e.get("details", ""))
                     for e in security_service.recent_events(40)]
@@ -256,6 +263,8 @@ class DashboardScreen(tk.Frame):
                    ("Medicines", "clipboard", COLORS["success"], "Medicines"),
                    ("Certificates", "clipboard", COLORS["info"], "Certificates"),
                    ("Hostel map", "door", COLORS["teal"], "HostelMap"),
+                   ("Parcels", "key", COLORS["pink"], "Parcels"),
+                   ("Requests", "clipboard", COLORS["orange"], "DeskRequests"),
                    ("Send notice", "chat", COLORS["info"], "Notices"),
                    ("Workers", "users", COLORS["teal"], "Workers"),
                    ("Security", "key", COLORS["pink"], "Security"),
@@ -347,11 +356,15 @@ class DashboardScreen(tk.Frame):
                  ("Certificates this month", str(h["certificates_month"]), "clipboard", C["accent"], C["accent_soft"], go("Certificates"))]])
         workers = worker_service.get_workers(active_only=True)
         notices = home_service.staff_home()["notices"]
+        desk = frontdesk_service.summary()
         return (f"{len(workers)} workers on the roll, {len(notices)} recent notices", [
             [("Workers", str(len(workers)), "users", C["accent"], C["accent_soft"], go("Workers")),
              ("Present today", str(sum(1 for w in workers if w["today"] == "Present")), "users", C["success"], C["success_soft"], go("Workers")),
              ("Not marked", str(sum(1 for w in workers if w["today"] == "Not marked")), "clipboard", C["orange"], C["orange_soft"], go("Workers"))],
-            [("Recent notices", str(len(notices)), "chat", C["info"], C["info_soft"], go("Notices"))]])
+            [("Parcels waiting", str(desk["parcels_waiting"]), "key", C["pink"], C["pink_soft"], go("Parcels")),
+             ("Open requests", str(desk["requests_open"]), "clipboard", C["orange"], C["orange_soft"], go("DeskRequests")),
+             ("Visitors today", str(desk["visitors_today"]), "users", C["teal"], C["teal_soft"], go("Expected")),
+             ("Recent notices", str(len(notices)), "chat", C["info"], C["info_soft"], go("Notices"))]])
 
     def _refresh_banner_and_kpis(self):
         role = session.get_role()

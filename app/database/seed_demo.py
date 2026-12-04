@@ -606,6 +606,17 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
                         "VALUES (?, date('now'), date('now', '+2 days'), 'Viral fever, rest advised', 'warden')", (demo_student_id,))
             conn.commit()
 
+        # 10f. Front desk demo data
+        cur.execute("SELECT COUNT(*) AS n FROM parcels")
+        if cur.fetchone()["n"] == 0:
+            cur.execute("INSERT INTO parcels (student_id, sender, description, received_by, received_at) "
+                        "VALUES (?, 'Amazon courier', 'Brown box, books', 'hostel_staff', datetime('now', '-4 days'))", (demo_student_id,))
+            cur.execute("INSERT INTO desk_requests (student_id, kind, purpose, source) VALUES (?, 'Bonafide certificate', 'Bank account opening', 'Student')",
+                        (demo_student_id,))
+            cur.execute("INSERT INTO visitor_preapprovals (student_id, visitor_name, relation, visit_date, purpose, created_by) "
+                        "VALUES (?, 'Rakesh Joshi', 'Parent', date('now', '+1 day'), 'Weekend visit', 'hostel_staff')", (demo_student_id,))
+            conn.commit()
+
         # 11. University Emergency Contacts & Gmail
         from app.services.emergency_service import seed_university_defaults
         seed_university_defaults()
