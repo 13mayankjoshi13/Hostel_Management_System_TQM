@@ -91,3 +91,9 @@ Log in on the Staff tab. Each role opens on My Duty and sees only its own screen
 | Housekeeping Staff | My Duty, Shift Log, Cleaning |
 | Student | Home and the My ... screens only |
 Shared on purpose: Settings (own appearance and password), Dashboard / My Duty / Shift Log (home pages whose content is built per role). The top-bar search belongs to Administrator (it opens student profiles). The audit log is Super Admin only and student data download is Administrator only, also at service level.
+
+## Batch 91: Warden tools (Warden only)
+- Discipline: open a case (category, severity, what happened), close it with the action taken; repeat count per student.
+- Inspections: record room checks (cleanliness 1-5, result, issues); lists occupied rooms not inspected in 14 days.
+- Welfare: private notes with follow-up dates; overdue follow-ups show on the Welfare sidebar badge and the dashboard.
+- Dashboard shows Open cases and Follow-ups due. Care services accept the Warden role only.

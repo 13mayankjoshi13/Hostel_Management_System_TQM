@@ -561,6 +561,21 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
                                 (role, user, day, start + ":00", day, end + ":00", note))
         conn.commit()
 
+        # 10c. Warden care data
+        cur.execute("SELECT COUNT(*) AS n FROM discipline_cases")
+        if cur.fetchone()["n"] == 0:
+            cur.execute("INSERT INTO discipline_cases (student_id, category, severity, description, opened_by, created_at) "
+                        "VALUES (?, 'Noise or disturbance', 'Minor', 'Loud music in the corridor after 11 PM', 'warden', datetime('now', '-2 days'))",
+                        (demo_student_id,))
+            cur.execute("INSERT INTO welfare_notes (student_id, note, follow_up_date, created_by) VALUES (?, "
+                        "'Seemed low after exam results; check in', date('now'), 'warden')", (demo_student_id,))
+            cur.execute("SELECT room_id FROM allocations WHERE student_id = ? AND status = 'Active'", (demo_student_id,))
+            r = cur.fetchone()
+            if r:
+                cur.execute("INSERT INTO room_inspections (room_id, inspected_on, cleanliness, issues, result, inspected_by) "
+                            "VALUES (?, date('now', '-3 days'), 3, 'Bins not emptied', 'Needs follow-up', 'warden')", (r["room_id"],))
+            conn.commit()
+
         # 11. University Emergency Contacts & Gmail
         from app.services.emergency_service import seed_university_defaults
         seed_university_defaults()

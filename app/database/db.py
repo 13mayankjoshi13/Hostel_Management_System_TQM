@@ -406,6 +406,46 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS discipline_cases (
+            case_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            category TEXT NOT NULL,
+            severity TEXT NOT NULL,
+            description TEXT NOT NULL,
+            action_taken TEXT,
+            status TEXT NOT NULL DEFAULT 'Open',
+            opened_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            closed_at TEXT,
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS room_inspections (
+            inspection_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            room_id INTEGER NOT NULL,
+            inspected_on TEXT NOT NULL,
+            cleanliness INTEGER NOT NULL CHECK (cleanliness BETWEEN 1 AND 5),
+            issues TEXT,
+            result TEXT NOT NULL,
+            inspected_by TEXT NOT NULL,
+            FOREIGN KEY (room_id) REFERENCES rooms(room_id)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS welfare_notes (
+            note_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            note TEXT NOT NULL,
+            follow_up_date TEXT,
+            status TEXT NOT NULL DEFAULT 'Open',
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (student_id) REFERENCES students(student_id)
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL

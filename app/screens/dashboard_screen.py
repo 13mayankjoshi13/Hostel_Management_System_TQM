@@ -10,7 +10,7 @@ from datetime import date, datetime
 from app.config import AUDIT_LOG_CSV
 from app.screens.calendar_widget import CalendarWidget, UpcomingList
 from app.services import (home_service, student_service, room_service, allocation_service, complaint_service,
-                           bug_service, leave_service, security_service, backup_service, report_service, worker_service)
+                           bug_service, leave_service, care_service, security_service, backup_service, report_service, worker_service)
 from app.theme import (COLORS, Card, ScrollFrame, _round_rect, build_table, chip, icon_tile,
                         kpi_row, style_treeview_status_tags, make_clickable, show_detail_dialog)
 from app.utils import session
@@ -229,6 +229,9 @@ class DashboardScreen(tk.Frame):
                    ("Complaints", "chat", COLORS["pink"], "Complaints"),
                    ("Record leave", "plane", COLORS["orange"], "Leaves"),
                    ("Attendance", "clipboard", COLORS["success"], "Attendance"),
+                   ("Discipline", "bug", COLORS["pink"], "Discipline"),
+                   ("Inspections", "door", COLORS["teal"], "Inspections"),
+                   ("Welfare", "user", COLORS["info"], "Welfare"),
                    ("Hostel map", "door", COLORS["teal"], "HostelMap"),
                    ("Send notice", "chat", COLORS["info"], "Notices"),
                    ("Workers", "users", COLORS["teal"], "Workers"),
@@ -292,13 +295,16 @@ class DashboardScreen(tk.Frame):
             pending = sum(1 for l in leaves if l["status"] == "Pending")
             on_leave = sum(1 for l in leaves if l["status"] == "On Leave")
             open_c = sum(1 for c in complaints if c["status"] in ("Open", "Assigned"))
-            return (f"{open_c} open complaints, {pending} leave requests waiting", [
+            care = care_service.summary()
+            return (f"{open_c} open complaints, {pending} leave requests, {care['open_cases']} open cases", [
                 [("Open complaints", str(open_c), "chat", C["orange"], C["orange_soft"], go("Complaints")),
                  ("Leave requests", str(pending), "plane", C["info"], C["info_soft"], go("Leaves")),
-                 ("On leave now", str(on_leave), "plane", C["teal"], C["teal_soft"], go("Leaves"))],
+                 ("On leave now", str(on_leave), "plane", C["teal"], C["teal_soft"], go("Leaves")),
+                 ("Open cases", str(care["open_cases"]), "bug", C["danger"], C["pink_soft"], go("Discipline"))],
                 [("Present today", str(att["Present"]), "users", C["success"], C["success_soft"], go("Attendance")),
                  ("Absent today", str(att["Absent"]), "chat", C["pink"], C["pink_soft"], go("Attendance")),
-                 ("Not marked today", str(att["Unmarked"]), "clipboard", C["orange"], C["orange_soft"], go("Attendance"))]])
+                 ("Not marked today", str(att["Unmarked"]), "clipboard", C["orange"], C["orange_soft"], go("Attendance")),
+                 ("Follow-ups due", str(care["followups_due"]), "user", C["info"], C["info_soft"], go("Welfare"))]])
         workers = worker_service.get_workers(active_only=True)
         notices = home_service.staff_home()["notices"]
         return (f"{len(workers)} workers on the roll, {len(notices)} recent notices", [
