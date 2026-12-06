@@ -708,6 +708,28 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS renewal_rounds (
+            round_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            term TEXT NOT NULL,
+            deadline TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','Closed')),
+            opened_by TEXT NOT NULL,
+            opened_at TEXT NOT NULL DEFAULT (datetime('now')),
+            closed_at TEXT,
+            released_count INTEGER NOT NULL DEFAULT 0
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS renewal_responses (
+            round_id INTEGER NOT NULL REFERENCES renewal_rounds(round_id),
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            choice TEXT NOT NULL CHECK (choice IN ('Keep','Release')),
+            responded_at TEXT NOT NULL DEFAULT (datetime('now')),
+            PRIMARY KEY (round_id, student_id)
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
