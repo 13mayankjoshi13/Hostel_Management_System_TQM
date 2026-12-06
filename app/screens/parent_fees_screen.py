@@ -29,6 +29,7 @@ class ParentFeesScreen(tk.Frame):
         for t in (self.fees, self.fines):
             style_treeview_status_tags(t)
         self.fees.tag_configure("overdue", foreground=COLORS["danger"])
+        self.fees.tag_configure("soon", foreground=COLORS["warning"])
 
     def refresh(self):
         data = parent_service.fees()
@@ -37,7 +38,7 @@ class ParentFeesScreen(tk.Frame):
                 t.delete(r)
         for c in data["charges"]:
             self.fees.insert("", "end", values=(c["head"], _rs(c["amount_paise"]), c["due_date"], c["status"], c["paid_at"] or "—", c["receipt_number"] or "—"),
-                             tags=("overdue" if c["overdue"] else status_tag(c["status"]),))
+                             tags=("overdue" if c["overdue"] else "soon" if c["due_soon"] else status_tag(c["status"]),))
         for f in data["fines"]:
             self.fines.insert("", "end", values=(f["reason"], _rs(f["amount_paise"]), f["status"], f["paid_at"] or "—", f["receipt_number"] or "—"),
                               tags=(status_tag(f["status"]),))
