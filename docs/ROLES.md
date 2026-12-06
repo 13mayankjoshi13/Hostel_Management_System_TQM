@@ -153,3 +153,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Work Orders shows the student complaints in the Maintenance categories (Maintenance, Washroom) that have no work order yet. "Make Work Order" picks the complaint up (assigned to the staff member), creates the order with the student's room as location and the chosen priority.
 - Marking that order Done resolves the complaint automatically with the note "Fixed under work order #N" (and the part used). If the complaint was already resolved on Duty, the order still closes.
 - The Duty screen is unchanged and still works for resolving complaints directly.
+
+## Batch 101: Fee reminders (Accountant)
+- Dues: "Send Reminder to Selected" and "Remind All Overdue". A reminder is a notice to that student (shown in My Notices and to their parent in Notices and Events) stating the amount due, and is logged as a follow-up. One reminder per student per day. "Last reminder" column added.
+- Students and parents see fee charges due within 7 days in amber, overdue in red.
+- Reminders are in-app notices only; SMS or email would need an external service.
