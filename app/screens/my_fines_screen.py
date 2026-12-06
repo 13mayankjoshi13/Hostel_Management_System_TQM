@@ -23,7 +23,8 @@ class MyFinesScreen(tk.Frame):
         self.fees.pack(fill="both", expand=True)
         style_treeview_status_tags(self.fees)
         self.fees.tag_configure("overdue", foreground=COLORS["danger"])
-        tk.Label(fees, text="Fees are paid at the accounts desk; your receipt number appears here once paid.", bg=COLORS["surface"],
+        self.fees.tag_configure("soon", foreground=COLORS["warning"])
+        tk.Label(fees, text="Red: overdue. Amber: due within 7 days. Fees are paid at the accounts desk; your receipt number appears once paid.", bg=COLORS["surface"],
                  fg=COLORS["text_secondary"], font=fonts["label"]).pack(anchor="w", pady=(6, 0))
         content = build_panel(wrapper, "Fines", fonts)
         self.tree = build_table(content, ("id", "amount", "reason", "status", "paid", "receipt"),
@@ -122,7 +123,7 @@ class MyFinesScreen(tk.Frame):
             self.fees.delete(row)
         for c in student_portal_service.my_fees():
             self.fees.insert("", "end", values=(c["charge_id"], c["head"], f"Rs {c['amount_paise'] / 100:,.0f}", c["due_date"], c["status"],
-                                                c["receipt_number"] or "—"), tags=("overdue" if c["overdue"] else status_tag(c["status"]),))
+                                                c["receipt_number"] or "—"), tags=("overdue" if c["overdue"] else "soon" if c["due_soon"] else status_tag(c["status"]),))
         for f in student_portal_service.my_fines():
             self.tree.insert("", "end", values=(
                 f["fine_id"], f["amount"], f["reason"], f["status"], f["paid_at"] or "—",
