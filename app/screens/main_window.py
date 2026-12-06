@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import attendance_service, finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -51,6 +51,10 @@ from app.screens.inspection_screen import InspectionScreen
 from app.screens.welfare_screen import WelfareScreen
 from app.screens.sick_room_screen import SickRoomScreen
 from app.screens.parcels_screen import ParcelsScreen
+from app.screens.parent_home_screen import ParentHomeScreen
+from app.screens.parent_fees_screen import ParentFeesScreen
+from app.screens.parent_activity_screen import ParentActivityScreen
+from app.screens.parent_notices_screen import ParentNoticesScreen
 from app.screens.my_outings_screen import MyOutingsScreen
 from app.screens.outings_screen import OutingsScreen
 from app.screens.pass_check_screen import PassCheckScreen
@@ -104,6 +108,10 @@ _NAV_ITEMS = [
     ("Welfare", "Welfare", "user"),
     ("SickRoom", "Sick Room", "user"),
     ("Parcels", "Parcels", "key"),
+    ("ParentHome", "My Child", "user"),
+    ("ParentFees", "Fee Statement", "key"),
+    ("ParentActivity", "Activity", "clipboard"),
+    ("ParentNotices", "Notices and Events", "chat"),
     ("MyOutings", "My Outings", "door"),
     ("Outings", "Outings", "door"),
     ("PassCheck", "Pass Check", "door"),
@@ -146,6 +154,7 @@ _NAV_ITEMS = [
 _COMMON = ["Settings"]
 ROLE_SCREENS = {
     "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyOutings", "MyDesk", "MyServices", "MyNotices", "MyDetails"] + _COMMON,
+    "Parent": ["ParentHome", "ParentFees", "ParentActivity", "ParentNotices"] + _COMMON,
     "Staff": ["Dashboard", "Parcels", "DeskRequests", "Expected", "Notices", "Workers"] + _COMMON,
     "Mess Staff": ["Duty", "ShiftLog", "Mess", "MessStock"] + _COMMON,
     "Maintenance Staff": ["Duty", "ShiftLog", "WorkOrders", "Parts"] + _COMMON,
@@ -170,7 +179,7 @@ def _allowed_screens(role: str) -> list:
 def _home_screen(role: str) -> str:
     if role in session.SPECIALIST_ROLES:
         return "Duty"
-    return "StudentHome" if role == "Student" else "Dashboard"
+    return "StudentHome" if role == "Student" else "ParentHome" if role == "Parent" else "Dashboard"
 
 
 class NavItem(tk.Canvas):
@@ -518,6 +527,7 @@ class MainWindow(tk.Tk):
                 counts["Medicines"] = health["low_stock"]
             if user["role"] == "Warden":
                 counts["Outings"] = outing_service.warden_summary()["pending"]
+                counts["Attendance"] = attendance_service.night_summary()["unmarked"]
             if user["role"] == "Security Staff":
                 counts["PassCheck"] = outing_service.security_summary()["out_now"]
             if user["role"] == "Administrator":
@@ -610,6 +620,10 @@ class MainWindow(tk.Tk):
         self.screens["Welfare"] = WelfareScreen(self.content, self.fonts)
         self.screens["SickRoom"] = SickRoomScreen(self.content, self.fonts)
         self.screens["Parcels"] = ParcelsScreen(self.content, self.fonts)
+        self.screens["ParentHome"] = ParentHomeScreen(self.content, self.fonts)
+        self.screens["ParentFees"] = ParentFeesScreen(self.content, self.fonts)
+        self.screens["ParentActivity"] = ParentActivityScreen(self.content, self.fonts)
+        self.screens["ParentNotices"] = ParentNoticesScreen(self.content, self.fonts)
         self.screens["MyOutings"] = MyOutingsScreen(self.content, self.fonts)
         self.screens["Outings"] = OutingsScreen(self.content, self.fonts)
         self.screens["PassCheck"] = PassCheckScreen(self.content, self.fonts)
