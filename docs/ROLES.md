@@ -134,3 +134,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Security Staff: Lost and Found (log found items, hand back to a student, close). Badge = open entries.
 - Housekeeping Staff: Laundry (receive a bundle of 1-30 items, then Washing, Ready, Collected). Badge = bundles ready.
 - One pending room change per student. Outing requests stay with the existing Leaves; roommate feedback not built.
+
+## Batch 97: Student visibility and ownership audit
+- My Fines now lists the student's fee charges (read only; overdue in red, receipt number once paid) above the online-payable fines.
+- My Desk now lists medical certificates issued to the student (read only).
+- tests/test_batch97.py checks every menu item has one owner, every role screen has a menu entry, and only Settings, Dashboard, Duty and ShiftLog are shared.
