@@ -641,6 +641,11 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
             cur.execute("INSERT INTO laundry_orders (student_id, items, status, received_by) VALUES (?, 6, 'Washing', 'housekeeping_staff')", (demo_student_id,))
             conn.commit()
 
+        # 10i. Guardian for the demo student
+        cur.execute("INSERT OR IGNORE INTO guardians (student_id, name, relation, phone, updated_by) VALUES (?, 'Rakesh Joshi', 'Father', '9876500011', 'warden')",
+                    (demo_student_id,))
+        conn.commit()
+
         # 11. University Emergency Contacts & Gmail
         from app.services.emergency_service import seed_university_defaults
         seed_university_defaults()
