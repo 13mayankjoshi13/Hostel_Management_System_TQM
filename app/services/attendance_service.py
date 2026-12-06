@@ -73,10 +73,55 @@ def _roster(day: str) -> list:
             item = dict(row)
             item["status"] = "Leave" if _on_leave(cur, item["student_id"], day) else (item.pop("marked") or "Unmarked")
             item.pop("marked", None)
+            item["note"], item["away"] = _movement_note(cur, item["student_id"], item["status"], day)
             roster.append(item)
         return roster
     finally:
         conn.close()
+
+
+def _movement_note(cur, student_id: int, status: str, day: str):
+    """Tonight's explanation for an empty bed: out on a pass, or out on the gate log without one. Only for today."""
+    if day != date.today().isoformat() or status == "Leave":
+        return "", False
+    out = cur.execute("SELECT pass_number, return_by FROM outings WHERE student_id = ? AND status = 'Out' ORDER BY outing_id DESC LIMIT 1",
+                      (student_id,)).fetchone()
+    if out:
+        overdue = out["return_by"] < datetime.now().strftime("%Y-%m-%d %H:%M")
+        return (f"OVERDUE on pass {out['pass_number']}" if overdue else f"Out on pass {out['pass_number']}, back by {out['return_by'][-5:]}"), True
+    last = cur.execute("SELECT direction FROM gate_log WHERE student_id = ? ORDER BY gate_id DESC LIMIT 1", (student_id,)).fetchone()
+    if last and last["direction"] == "Out":
+        return "Gate log says out, no pass", True
+    return "", False
+
+
+def night_summary() -> dict:
+    """Tonight's roll call at a glance (Warden): who is still unmarked and who is away."""
+    session.require_roles(session.WARDEN_ROLES, "view tonight's roll call")
+    today = date.today().isoformat()
+    roster = _roster(today)
+    return {"unmarked": sum(1 for r in roster if r["status"] == "Unmarked" and not r["away"]),
+            "on_pass": sum(1 for r in roster if r["note"].startswith(("Out on pass", "OVERDUE"))),
+            "overdue": sum(1 for r in roster if r["note"].startswith("OVERDUE")),
+            "no_pass": sum(1 for r in roster if r["note"].startswith("Gate log"))}
+
+
+def mark_all_present() -> dict:
+    """Night roll call shortcut: everyone still unmarked and not away is Present. Away students stay for the warden to decide."""
+    session.require_roles(session.WARDEN_ROLES, "mark attendance")
+    today = date.today().isoformat()
+    roster = _roster(today)
+    todo = [r for r in roster if r["status"] == "Unmarked" and not r["away"]]
+    conn = get_connection()
+    try:
+        for r in todo:
+            conn.execute("INSERT INTO student_attendance (student_id, att_date, status, marked_by) VALUES (?, ?, 'Present', ?) "
+                         "ON CONFLICT(student_id, att_date) DO NOTHING", (r["student_id"], today, session.get_user()))
+        conn.commit()
+    finally:
+        conn.close()
+    log_audit("Attendance", "MarkAllPresent", today, "Success", f"{len(todo)} student(s) marked Present at night roll call.")
+    return {"marked": len(todo), "left_for_warden": sum(1 for r in roster if r["status"] == "Unmarked" and r["away"])}
 
 
 def attendance_counts(day: str = None) -> dict:
