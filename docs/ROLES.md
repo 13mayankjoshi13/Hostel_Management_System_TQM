@@ -158,3 +158,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Dues: "Send Reminder to Selected" and "Remind All Overdue". A reminder is a notice to that student (shown in My Notices and to their parent in Notices and Events) stating the amount due, and is logged as a follow-up. One reminder per student per day. "Last reminder" column added.
 - Students and parents see fee charges due within 7 days in amber, overdue in red.
 - Reminders are in-app notices only; SMS or email would need an external service.
+
+## Batch 102: Semester room renewal
+- Administrator: Room Renewals screen opens a round (term, deadline), shows keep/release/not replied, and closes the round. Closing releases rooms of students who chose Release; students who did not reply keep their rooms.
+- Student: Room renewal card on My Room (Keep or Release until the deadline).
+- Parent: read-only Room renewal row on My Child.
