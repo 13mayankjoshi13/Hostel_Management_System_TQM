@@ -54,7 +54,8 @@ def overview() -> dict:
 def fees() -> dict:
     sid = _child()
     charges = localise_rows(_rows("""SELECT head, amount_paise, due_date, status, paid_at, receipt_number,
-                                            CASE WHEN status = 'Unpaid' AND due_date < date('now') THEN 1 ELSE 0 END AS overdue
+                                            CASE WHEN status = 'Unpaid' AND due_date < date('now') THEN 1 ELSE 0 END AS overdue,
+                                            CASE WHEN status = 'Unpaid' AND due_date BETWEEN date('now') AND date('now', '+7 days') THEN 1 ELSE 0 END AS due_soon
                                      FROM fee_charges WHERE student_id = ? ORDER BY due_date DESC, charge_id DESC""", (sid,)), "paid_at")
     fines = localise_rows(_rows("SELECT reason, amount_paise, status, paid_at, receipt_number FROM fines WHERE student_id = ? ORDER BY fine_id DESC",
                                 (sid,)), "paid_at")
