@@ -14,9 +14,17 @@ class MyFinesScreen(tk.Frame):
     def __init__(self, parent, fonts):
         super().__init__(parent, bg=COLORS["background"])
         self.fonts = fonts
-        section_header(self, "My Fines", "Pay a fine online, then print your receipt.", fonts)
+        section_header(self, "My Fines", "Your fee charges, and fines you can pay online.", fonts)
         wrapper = tk.Frame(self, bg=COLORS["background"])
         wrapper.pack(fill="both", expand=True, padx=28, pady=(0, 20))
+        fees = build_panel(wrapper, "Fee charges", fonts)
+        self.fees = build_table(fees, ("id", "head", "amount", "due", "status", "receipt"),
+                                ("ID", "Fee", "Amount", "Due", "Status", "Receipt"), (45, 180, 100, 100, 90, 140), height=4)
+        self.fees.pack(fill="both", expand=True)
+        style_treeview_status_tags(self.fees)
+        self.fees.tag_configure("overdue", foreground=COLORS["danger"])
+        tk.Label(fees, text="Fees are paid at the accounts desk; your receipt number appears here once paid.", bg=COLORS["surface"],
+                 fg=COLORS["text_secondary"], font=fonts["label"]).pack(anchor="w", pady=(6, 0))
         content = build_panel(wrapper, "Fines", fonts)
         self.tree = build_table(content, ("id", "amount", "reason", "status", "paid", "receipt"),
                                   ("ID", "Amount", "Reason", "Status", "Paid on", "Receipt"),
@@ -110,6 +118,11 @@ class MyFinesScreen(tk.Frame):
     def _rebuild(self):
         for row in self.tree.get_children():
             self.tree.delete(row)
+        for row in self.fees.get_children():
+            self.fees.delete(row)
+        for c in student_portal_service.my_fees():
+            self.fees.insert("", "end", values=(c["charge_id"], c["head"], f"Rs {c['amount_paise'] / 100:,.0f}", c["due_date"], c["status"],
+                                                c["receipt_number"] or "—"), tags=("overdue" if c["overdue"] else status_tag(c["status"]),))
         for f in student_portal_service.my_fines():
             self.tree.insert("", "end", values=(
                 f["fine_id"], f["amount"], f["reason"], f["status"], f["paid_at"] or "—",
