@@ -176,14 +176,66 @@ def dues() -> list:
     names = {r["student_id"]: r for r in _rows("SELECT student_id, name, registration_number FROM students")}
     follow = {r["student_id"]: r for r in _rows(
         "SELECT student_id, COUNT(*) AS n, MAX(created_at) AS last FROM dues_followups GROUP BY student_id")}
+    reminded = {r["student_id"]: r["last"] for r in _rows(
+        "SELECT student_id, MAX(created_at) AS last FROM dues_followups WHERE note LIKE ? GROUP BY student_id", (REMINDER_PREFIX + "%",))}
     out = []
     for sid, d in by.items():
         overdue = max(0, (today - date.fromisoformat(d["oldest"])).days)
         out.append({"student_id": sid, "student_name": names[sid]["name"], "reg_no": names[sid]["registration_number"],
                     "fees_due": d["fees"], "fines_due": d["fines"], "total_due": d["fees"] + d["fines"],
                     "oldest": d["oldest"], "days_overdue": overdue,
-                    "followups": follow.get(sid, {"n": 0})["n"]})
+                    "followups": follow.get(sid, {"n": 0})["n"], "last_reminder": localise_rows(
+                        [{"t": reminded[sid]}], "t")[0]["t"][:10] if sid in reminded else None})
     return sorted(out, key=lambda r: (-r["days_overdue"], -r["total_due"]))
+
+
+REMINDER_PREFIX = "Reminder sent"
+
+
+def _reminded_today(student_id) -> bool:
+    return bool(_rows("SELECT 1 FROM dues_followups WHERE student_id = ? AND note LIKE ? AND date(created_at, 'localtime') = date('now', 'localtime')",
+                      (student_id, REMINDER_PREFIX + "%")))
+
+
+def send_reminder(student_id) -> int:
+    """Put a fee reminder in the student's notices (parents see it too) and log it as a follow-up. Returns the amount due in paise."""
+    _guard("send fee reminders")
+    student_id = _student(student_id)
+    row = [d for d in dues() if d["student_id"] == student_id]
+    if not row:
+        raise ValidationError("This student has nothing unpaid.")
+    d = row[0]
+    if _reminded_today(student_id):
+        raise ValidationError("A reminder was already sent to this student today.")
+    body = (f"You have {rupees(d['total_due'])} unpaid ({rupees(d['fees_due'])} fees, {rupees(d['fines_due'])} fines). "
+            f"The oldest item was due on {d['oldest']}. Please pay at the accounts desk"
+            f"{', or pay fines online from My Fines' if d['fines_due'] else ''}. Ignore this if you have already paid.")
+    conn = get_connection()
+    try:
+        conn.execute("INSERT INTO notices (title, body, audience, student_id, created_by) VALUES ('Fee payment reminder', ?, 'Student', ?, ?)",
+                     (body, student_id, session.get_user()))
+        conn.execute("INSERT INTO dues_followups (student_id, note, followed_by) VALUES (?,?,?)",
+                     (student_id, f"{REMINDER_PREFIX} through notice ({rupees(d['total_due'])} due)", session.get_user()))
+        conn.commit()
+    finally:
+        conn.close()
+    log_audit("Fees", "Reminder", str(student_id), "Success", "Fee reminder sent.")
+    return d["total_due"]
+
+
+def send_reminders_overdue() -> dict:
+    """Remind every student with something past its due date who has not been reminded today."""
+    _guard("send fee reminders")
+    sent = skipped = 0
+    for d in dues():
+        if d["days_overdue"] < 1:
+            continue
+        if _reminded_today(d["student_id"]):
+            skipped += 1
+            continue
+        send_reminder(d["student_id"])
+        sent += 1
+    return {"sent": sent, "already_reminded": skipped}
 
 
 def log_followup(student_id, note) -> None:
