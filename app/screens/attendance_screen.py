@@ -38,8 +38,8 @@ class AttendanceScreen(tk.Frame):
         ttk.Button(bar, text="Load", style="Secondary.TButton", command=self.refresh).pack(side="left", padx=8)
         self.summary = tk.Label(bar, text="", bg=COLORS["surface"], fg=COLORS["text_secondary"], font=fonts["label"])
         self.summary.pack(side="right")
-        self.tree = build_table(content, ("id", "name", "reg", "room", "status"),
-                                ("ID", "Student", "Registration No.", "Room", "Status"), (45, 200, 140, 80, 90), height=12)
+        self.tree = build_table(content, ("id", "name", "reg", "room", "status", "note"),
+                                ("ID", "Student", "Registration No.", "Room", "Status", "Tonight"), (45, 170, 120, 70, 80, 230), height=12)
         self.tree.pack(fill="both", expand=True)
         style_treeview_status_tags(self.tree)
 
@@ -73,6 +73,8 @@ class AttendanceScreen(tk.Frame):
                                       command=lambda: self.mark("Present"))
         self.btn_absent = ttk.Button(self.buttons, text="Mark Absent", style="Secondary.TButton",
                                      command=lambda: self.mark("Absent"))
+        self.btn_all = ttk.Button(self.buttons, text="Night Roll: Mark All In-Hostel Present", style="Secondary.TButton",
+                                  command=self.mark_all)
         self.view_only_notice = tk.Label(self.buttons,
                                          text="View-only mode: only Warden, Administrator & Super Admin can mark attendance.",
                                          bg=COLORS["surface"], fg=COLORS["text_tertiary"], font=fonts["small"])
@@ -153,14 +155,31 @@ class AttendanceScreen(tk.Frame):
         except Exception as e:
             handle_unexpected_error("Attendance", "mark_attendance_ui", e)
 
+    def mark_all(self):
+        if self.date_var.get().strip() != date.today().isoformat():
+            messagebox.showerror("Attendance", "Night roll call is for today. Set the date to today and load it.")
+            return
+        try:
+            result = attendance_service.mark_all_present()
+            self.refresh()
+            left = result["left_for_warden"]
+            messagebox.showinfo("Night roll call", f"{result['marked']} marked Present."
+                                + (f" {left} away on a pass or gate-out are left for you to decide." if left else ""))
+        except ValidationError as e:
+            messagebox.showerror("Attendance", str(e))
+        except Exception as e:
+            handle_unexpected_error("Attendance", "mark_all_ui", e)
+
     def refresh(self):
         self.report_tab.state(["!disabled"] if session.get_role() in session.WARDEN_ROLES else ["disabled"])
         is_admin = session.get_role() in session.WARDEN_ROLES
         if is_admin:
             self.view_only_notice.pack_forget()
             self.btn_present.pack(side="left", padx=(0, 8))
-            self.btn_absent.pack(side="left")
+            self.btn_absent.pack(side="left", padx=(0, 8))
+            self.btn_all.pack(side="left")
         else:
+            self.btn_all.pack_forget()
             self.btn_present.pack_forget()
             self.btn_absent.pack_forget()
             self.view_only_notice.pack(side="right")
@@ -178,5 +197,6 @@ class AttendanceScreen(tk.Frame):
         for r in roster:
             counts[r["status"]] += 1
             self.tree.insert("", "end", values=(r["student_id"], r["name"], r["registration_number"],
-                                                 r["room_number"], r["status"]), tags=(status_tag(r["status"]),))
+                                                 r["room_number"], r["status"], r["note"]),
+                             tags=("status_absent" if r["note"].startswith(("OVERDUE", "Gate log")) else status_tag(r["status"]),))
         self.summary.config(text="  ".join(f"{k}: {v}" for k, v in counts.items()))
