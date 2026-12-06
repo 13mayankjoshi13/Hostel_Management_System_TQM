@@ -69,10 +69,10 @@ def create_user(username: str, password: str, role: str, student_id: int = None,
     clean_role = validate_role(role)
     if clean_role in session.ADMIN_ROLES:
         session.require_roles(session.SUPER_ROLES, f"create {clean_role} accounts")
-    if clean_role != "Student" and student_id is not None:
-        raise ValidationError("Only Student accounts can be linked to a student record.")
-    if clean_role == "Student" and student_id is None:
-        raise ValidationError("A Student account must be linked to a student record.")
+    if clean_role not in ("Student", "Parent") and student_id is not None:
+        raise ValidationError("Only Student and Parent accounts can be linked to a student record.")
+    if clean_role in ("Student", "Parent") and student_id is None:
+        raise ValidationError(f"A {clean_role} account must be linked to a student record.")
 
     conn = get_connection()
     try:
@@ -80,13 +80,16 @@ def create_user(username: str, password: str, role: str, student_id: int = None,
         cur.execute("SELECT user_id FROM users WHERE LOWER(username) = LOWER(?)", (clean_username,))
         if cur.fetchone() is not None:
             raise ValidationError(f"Username '{clean_username}' is already taken.")
-        if clean_role == "Student":
+        if clean_role in ("Student", "Parent"):
             cur.execute("SELECT student_id FROM students WHERE student_id = ?", (student_id,))
             if cur.fetchone() is None:
                 raise ValidationError("The selected student does not exist.")
-            cur.execute("SELECT user_id FROM users WHERE student_id = ?", (student_id,))
-            if cur.fetchone() is not None:
+            cur.execute("SELECT COUNT(*) AS n FROM users WHERE student_id = ? AND role = ?", (student_id, clean_role))
+            existing = cur.fetchone()["n"]
+            if clean_role == "Student" and existing:
                 raise ValidationError("This student already has an account.")
+            if clean_role == "Parent" and existing >= MAX_PARENT_ACCOUNTS:
+                raise ValidationError(f"This student already has {MAX_PARENT_ACCOUNTS} parent accounts.")
 
         cur.execute(
             "INSERT INTO users (username, password_hash, role, student_id, must_change_password) "
@@ -109,9 +112,12 @@ def create_user(username: str, password: str, role: str, student_id: int = None,
         conn.close()
 
 
+MAX_PARENT_ACCOUNTS = 2
+
 LOGIN_PANELS = {
     "Student": ("Student",),
-    "Staff": ("Warden", "Staff", "Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Accountant", "Medical Officer"),
+    "Parent": ("Parent",),
+    "Staff": ("Warden", "Staff", "Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Accountant"),
     "Admin": ("Administrator",),
     "Super Admin": ("Super Admin",),
 }
@@ -443,7 +449,7 @@ def register_student(username: str, password: str, registration_number: str, con
         cur.execute("SELECT user_id FROM users WHERE LOWER(username) = LOWER(?)", (clean_username,))
         if cur.fetchone() is not None:
             raise ValidationError(f"Username '{clean_username}' is already taken.")
-        cur.execute("SELECT user_id FROM users WHERE student_id = ?", (student["student_id"],))
+        cur.execute("SELECT user_id FROM users WHERE student_id = ? AND role = 'Student'", (student["student_id"],))
         if cur.fetchone() is not None:
             raise ValidationError("This student already has an account.")
         cur.execute("INSERT INTO users (username, password_hash, role, student_id, status) "
