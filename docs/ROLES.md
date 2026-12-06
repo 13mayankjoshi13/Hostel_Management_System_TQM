@@ -139,3 +139,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - My Fines now lists the student's fee charges (read only; overdue in red, receipt number once paid) above the online-payable fines.
 - My Desk now lists medical certificates issued to the student (read only).
 - tests/test_batch97.py checks every menu item has one owner, every role screen has a menu entry, and only Settings, Dashboard, Duty and ShiftLog are shared.
+
+## Batch 98: Outing pass with guardian permission (no new roles)
+- Student (My Outings): request an outing (destination, purpose, leave 06:00-20:30, back the same day by 21:30, within 7 days). Needs a guardian on file and a hostel room; one open outing at a time. Print the pass once approved; cancel while pending or approved.
+- Warden (Outings): keeps the guardian record per student (name, relation, mobile; students cannot edit it), calls the guardian, records how permission was taken and who gave it, then the pass is issued (OUT-year-id plus a 6-digit code). Deny needs a reason. Badge = pending requests.
+- Security (Pass Check): enter pass number and code, let the student out (only on the pass date, once) and in. Writes to the gate log; returning more than 15 minutes after the return time is recorded as late and shows to the Warden. Badge = students out on a pass.
