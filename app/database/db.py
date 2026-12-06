@@ -721,6 +721,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         ("leaves", "decided_by", "TEXT"),
         ("leaves", "decided_at", "TEXT"),
         ("leaves", "decision_note", "TEXT"),
+        ("work_orders", "complaint_id", "INTEGER"),
     ):
         existing = {row[1] for row in cur.execute(f"PRAGMA table_info({table})")}
         if column not in existing:
