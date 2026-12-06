@@ -19,9 +19,9 @@ class DuesScreen(tk.Frame):
         panel = build_panel(wrapper, "Students who owe money", fonts)
         self.total = tk.Label(panel, text="", bg=COLORS["surface"], fg=COLORS["text_secondary"], font=fonts["label"])
         self.total.pack(anchor="e")
-        self.tree = build_table(panel, ("student", "reg", "fees", "fines", "total", "overdue", "follow"),
-                                ("Student", "Reg. No", "Fees", "Fines", "Total", "Days overdue", "Follow-ups"),
-                                (150, 90, 90, 90, 100, 90, 80), height=9)
+        self.tree = build_table(panel, ("student", "reg", "fees", "fines", "total", "overdue", "follow", "reminded"),
+                                ("Student", "Reg. No", "Fees", "Fines", "Total", "Days overdue", "Follow-ups", "Last reminder"),
+                                (140, 80, 80, 80, 90, 85, 75, 95), height=9)
         self.tree.pack(fill="both", expand=True)
         style_treeview_status_tags(self.tree)
         self.tree.tag_configure("late", foreground=COLORS["danger"])
@@ -31,6 +31,10 @@ class DuesScreen(tk.Frame):
         self.note_var = tk.StringVar()
         ttk.Entry(bar, textvariable=self.note_var).pack(side="left", fill="x", expand=True, padx=(0, 8))
         ttk.Button(bar, text="Log Follow-up", style="Primary.TButton", command=self.on_log).pack(side="left")
+        bar2 = tk.Frame(panel, bg=COLORS["surface"])
+        bar2.pack(fill="x", pady=(8, 0))
+        ttk.Button(bar2, text="Send Reminder to Selected", style="Secondary.TButton", command=self.on_remind).pack(side="left", padx=(0, 8))
+        ttk.Button(bar2, text="Remind All Overdue", style="Secondary.TButton", command=self.on_remind_all).pack(side="left")
         self.history = tk.Label(panel, text="Select a student to see earlier follow-ups.", bg=COLORS["surface"],
                                 fg=COLORS["text_secondary"], font=fonts["small"], justify="left", anchor="w", wraplength=760)
         self.history.pack(fill="x", pady=(8, 0))
@@ -61,6 +65,32 @@ class DuesScreen(tk.Frame):
         except Exception as e:
             handle_unexpected_error("Dues", "followup_ui", e)
 
+    def on_remind(self):
+        row = self._selected()
+        if not row:
+            messagebox.showerror("No Selection", "Select a student first.")
+            return
+        try:
+            finance_service.send_reminder(row["student_id"])
+            self.refresh()
+            messagebox.showinfo("Reminder sent", f"{row['student_name']} will see it in My Notices (and their parent in Notices and Events).")
+        except ValidationError as e:
+            messagebox.showerror("Dues", str(e))
+        except Exception as e:
+            handle_unexpected_error("Dues", "reminder_ui", e)
+
+    def on_remind_all(self):
+        if not messagebox.askyesno("Remind all overdue", "Send a reminder to every student who is past a due date and has not been reminded today?"):
+            return
+        try:
+            result = finance_service.send_reminders_overdue()
+            self.refresh()
+            messagebox.showinfo("Reminders", f"{result['sent']} sent. {result['already_reminded']} already reminded today.")
+        except ValidationError as e:
+            messagebox.showerror("Dues", str(e))
+        except Exception as e:
+            handle_unexpected_error("Dues", "reminder_all_ui", e)
+
     def refresh(self):
         keep_selection(self.tree, self._rebuild)
         self._history()
@@ -73,7 +103,7 @@ class DuesScreen(tk.Frame):
         for d in rows:
             item = self.tree.insert("", "end", values=(d["student_name"], d["reg_no"], finance_service.rupees(d["fees_due"]),
                                                        finance_service.rupees(d["fines_due"]), finance_service.rupees(d["total_due"]),
-                                                       d["days_overdue"], d["followups"]),
+                                                       d["days_overdue"], d["followups"], d["last_reminder"] or "-"),
                                     tags=("late" if d["days_overdue"] > 30 else "default",))
             self._rows[item] = d
         self.total.config(text=f"{len(rows)} students owe {finance_service.rupees(sum(d['total_due'] for d in rows))}")
