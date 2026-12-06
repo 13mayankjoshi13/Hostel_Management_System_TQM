@@ -269,6 +269,7 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
             ("student", "student123", "Student", demo_student_id),
             ("student_girl", "student123", "Student", girl_student_id),
             ("mayankjoshi13", "student123", "Student", demo_student_id),
+            ("parent", "parent123", "Parent", demo_student_id),
         ]
         accounts_count = 0
         for username, pwd, role, sid in test_accounts:
