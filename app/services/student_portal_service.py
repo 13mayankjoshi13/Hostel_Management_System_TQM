@@ -93,5 +93,20 @@ def update_my_details(name: str, contact_number: str) -> None:
     student_service._update(sid, name, current["registration_number"], contact_number)
 
 
+def my_fees() -> list:
+    """Fee charges raised against the student (paid online or at the accounts desk); read only."""
+    rows = _query("SELECT charge_id, head, amount_paise, due_date, status, paid_at, receipt_number, "
+                  "CASE WHEN status = 'Unpaid' AND due_date < date('now') THEN 1 ELSE 0 END AS overdue "
+                  "FROM fee_charges WHERE student_id = ? ORDER BY due_date DESC, charge_id DESC",
+                  (_current_student_id(),), "my_fees")
+    return localise_rows(rows, "paid_at")
+
+
+def my_certificates() -> list:
+    """Medical certificates issued to the student; read only."""
+    return _query("SELECT cert_id, from_date, to_date, reason, issued_at FROM medical_certificates "
+                  "WHERE student_id = ? ORDER BY cert_id DESC", (_current_student_id(),), "my_certificates")
+
+
 def my_fines() -> list:
     return fine_service.get_fines_for_student(_current_student_id())
