@@ -9,7 +9,7 @@ from app.utils.exception_handler import handle_unexpected_error
 from app.theme import COLORS, section_header, form_row, build_panel, form_card, split_layout, build_table, style_treeview_status_tags, status_tag
 
 _ALL_ROLES = ["Super Admin", "Administrator", "Warden", "Staff", "Mess Staff", "Maintenance Staff",
-              "Security Staff", "Housekeeping Staff", "Accountant", "Medical Officer", "Student"]
+              "Security Staff", "Housekeeping Staff", "Accountant", "Student", "Parent"]
 
 
 def _roles_for(role: str) -> list:
@@ -46,7 +46,7 @@ class UserScreen(tk.Frame):
 
         self.student_var = tk.StringVar()
         self.student_combo = ttk.Combobox(wrapper, textvariable=self.student_var, state="readonly")
-        form_row(wrapper, self.fonts, 3, "Student (Student role)", self.student_combo)
+        form_row(wrapper, self.fonts, 3, "Student (Student / Parent role)", self.student_combo)
 
         ttk.Button(wrapper, text="Create Account", style="Primary.TButton",
                     command=self.on_create).grid(row=4, column=1, sticky="w", pady=(10, 0))
@@ -101,7 +101,7 @@ class UserScreen(tk.Frame):
         try:
             student_id = self._student_options.get(self.student_var.get())
             auth_service.create_user(self.username_var.get(), self.password_var.get(),
-                                      self.role_var.get(), student_id if self.role_var.get() == "Student" else None)
+                                      self.role_var.get(), student_id if self.role_var.get() in ("Student", "Parent") else None)
             self.username_var.set("")
             self.password_var.set("")
             self.student_var.set("")
