@@ -14,6 +14,7 @@ from app.utils.validation import ValidationError
 
 _PANEL_TEXT = {
     "Student": ("Student login", "Sign in to see your room, fines, leave and complaints."),
+    "Parent": ("Parent login", "Parents: see your child's fees, leave, outings, notices and attendance."),
     "Staff": ("Staff login", "Wardens and staff: sign in to manage your part of the hostel."),
     "Admin": ("Admin login", "Administrators: students, rooms, accounts and reports."),
     "Super Admin": ("Super Admin login", "Full control: settings, quality tools, audit and all accounts."),
@@ -21,6 +22,7 @@ _PANEL_TEXT = {
 
 _TEST_ACCOUNTS = {
     "Student": ("student", "student123", "Demo Student (Mayank Joshi)"),
+    "Parent": ("parent", "parent123", "Demo Parent of Mayank Joshi"),
     "Staff": ("hostel_staff", "staff123", "Demo Staff (also: warden / warden123)"),
     "Admin": ("hostel_admin", "admin123", "Demo Administrator"),
     "Super Admin": ("superadmin", "admin123", "Demo Super Admin (also: admin / admin123)"),
