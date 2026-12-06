@@ -673,6 +673,41 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS guardians (
+            student_id INTEGER PRIMARY KEY REFERENCES students(student_id),
+            name TEXT NOT NULL,
+            relation TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            updated_by TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS outings (
+            outing_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            destination TEXT NOT NULL,
+            purpose TEXT NOT NULL,
+            out_at TEXT NOT NULL,
+            return_by TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Pending'
+                CHECK (status IN ('Pending','Approved','Denied','Cancelled','Out','Returned')),
+            guardian_name TEXT,
+            guardian_phone TEXT,
+            permission_mode TEXT,
+            permission_note TEXT,
+            decided_by TEXT,
+            decided_at TEXT,
+            pass_number TEXT UNIQUE,
+            pass_code TEXT,
+            left_at TEXT,
+            returned_at TEXT,
+            late INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
