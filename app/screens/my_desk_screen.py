@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from app.services import frontdesk_service
+from app.services import frontdesk_service, student_portal_service
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
 from app.theme import COLORS, build_panel, build_table, section_header, style_treeview_status_tags
@@ -30,6 +30,10 @@ class MyDeskScreen(tk.Frame):
         ttk.Combobox(bar, textvariable=self.kind, values=frontdesk_service.KINDS, state="readonly", width=28).pack(side="left")
         ttk.Entry(bar, textvariable=self.purpose, width=24).pack(side="left", padx=6)
         ttk.Button(bar, text="Request", style="Primary.TButton", command=self.on_request).pack(side="left")
+        certs = build_panel(wrap, "Medical certificates issued to you", fonts)
+        self.certs = build_table(certs, ("from", "to", "reason", "issued"), ("From", "To", "Reason", "Issued"), (100, 100, 220, 140), height=2)
+        self.certs.pack(fill="both", expand=True)
+        style_treeview_status_tags(self.certs)
         visitors = build_panel(wrap, "Visitors approved for you", fonts)
         self.visitors = build_table(visitors, ("date", "name", "relation", "purpose"), ("Date", "Visitor", "Relation", "Purpose"), (100, 150, 100, 200), height=3)
         self.visitors.pack(fill="both", expand=True)
@@ -50,6 +54,7 @@ class MyDeskScreen(tk.Frame):
         for tree, rows in ((self.parcels, [(p["sender"], p["description"], p["received_at"], "Collected" if p["collected_at"] else "Waiting at desk")
                                            for p in data["parcels"]]),
                            (self.reqs, [(r["kind"], r["purpose"], r["status"], r["note"] or "-") for r in data["requests"]]),
+                           (self.certs, [(c["from_date"], c["to_date"], c["reason"], c["issued_at"]) for c in student_portal_service.my_certificates()]),
                            (self.visitors, [(v["visit_date"], v["visitor_name"], v["relation"], v["purpose"]) for v in data["visitors"]])):
             for item in tree.get_children():
                 tree.delete(item)
