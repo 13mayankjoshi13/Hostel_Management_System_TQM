@@ -37,6 +37,12 @@ class VisitorScreen(tk.Frame):
         form_row(wrapper, self.fonts, 4, "Purpose", ttk.Entry(wrapper, textvariable=self.purpose_var))
         ttk.Button(wrapper, text="Check In", style="Primary.TButton",
                    command=self.on_check_in).grid(row=5, column=1, sticky="w", pady=(10, 0))
+        exp = build_panel(self.left, "Expected today (pre-approved)", self.fonts)
+        self.exp_tree = build_table(exp, ("id", "visitor", "student", "room"), ("ID", "Visitor", "Student", "Room"),
+                                    (36, 110, 110, 56), height=4)
+        self.exp_tree.pack(fill="x")
+        ttk.Button(exp, text="Check In Selected", style="Secondary.TButton",
+                   command=self.on_check_in_expected).pack(anchor="e", pady=(8, 0))
 
     def _build_table(self):
         content = build_panel(self.right, "Visitor log", self.fonts)
@@ -67,6 +73,19 @@ class VisitorScreen(tk.Frame):
         except Exception as e:
             handle_unexpected_error("Visitor", "log_visitor_ui", e)
 
+    def on_check_in_expected(self):
+        selected = self.exp_tree.selection()
+        if not selected:
+            messagebox.showerror("No Selection", "Select an expected visitor first.")
+            return
+        try:
+            visitor_service.check_in_expected(self.exp_tree.item(selected[0])["values"][0])
+            self.refresh()
+        except ValidationError as e:
+            messagebox.showerror("Invalid Input", str(e))
+        except Exception as e:
+            handle_unexpected_error("Visitor", "check_in_expected_ui", e)
+
     def on_check_out(self):
         selected = self.tree.selection()
         if not selected:
@@ -81,12 +100,19 @@ class VisitorScreen(tk.Frame):
             handle_unexpected_error("Visitor", "check_out_ui", e)
 
     def refresh(self):
-        if session.get_role() not in session.VISITOR_ROLES:
+        if session.get_role() != "Security Staff":
             return
         self._students = {f"{a['student_name']} — Room {a['room_number']}": a["student_id"]
                           for a in visitor_service.visit_targets()}
         self.student_combo["values"] = list(self._students)
         keep_selection(self.tree, self._rebuild)
+        keep_selection(self.exp_tree, self._rebuild_expected)
+
+    def _rebuild_expected(self):
+        for row in self.exp_tree.get_children():
+            self.exp_tree.delete(row)
+        for r in visitor_service.expected_today():
+            self.exp_tree.insert("", "end", values=(r["approval_id"], r["visitor_name"], r["student_name"], r["room_number"] or "-"))
 
     def _rebuild(self):
         for row in self.tree.get_children():
