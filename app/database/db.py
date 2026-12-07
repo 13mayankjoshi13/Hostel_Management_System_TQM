@@ -730,6 +730,16 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS meal_optouts (
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            meal_date TEXT NOT NULL,
+            meal TEXT NOT NULL CHECK (meal IN ('Breakfast','Lunch','Snacks','Dinner')),
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            PRIMARY KEY (student_id, meal_date, meal)
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
