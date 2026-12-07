@@ -25,6 +25,7 @@ class MyMessScreen(tk.Frame):
         mine = mess_service.my_ratings(today)
         queue = mess_service.my_queue_status(today)
         waiting = mess_service.queue_counts(today)
+        self._skip_card()
         for meal, items in menu.items():
             card = Card(self.body, fit=True)
             card.pack(fill="x", pady=(0, 10))
@@ -63,6 +64,27 @@ class MyMessScreen(tk.Frame):
             ttk.Entry(row, textvariable=comment, width=36).pack(side="left", padx=(0, 10))
             ttk.Button(row, text="Update rating" if meal in mine else "Submit rating", style="Primary.TButton",
                        command=lambda m=meal, r=rating, c=comment: self._submit(m, r, c)).pack(side="left")
+
+    def _skip_card(self):
+        card = Card(self.body, fit=True)
+        card.pack(fill="x", pady=(0, 10))
+        tk.Label(card.body, text="Skip a meal", bg=COLORS["surface"], fg=COLORS["text_primary"],
+                 font=self.fonts["section_title"]).pack(anchor="w")
+        tk.Label(card.body, text="Tell the mess you will not eat, so food is not wasted. Meals while you are on approved leave are counted automatically.",
+                 bg=COLORS["surface"], fg=COLORS["text_secondary"], font=self.fonts["body"], wraplength=760, justify="left").pack(anchor="w", pady=(2, 6))
+        row = tk.Frame(card.body, bg=COLORS["surface"])
+        row.pack(fill="x")
+        day, meal = tk.StringVar(value=date.today().isoformat()), tk.StringVar(value=mess_service.MEALS[0])
+        ttk.Entry(row, textvariable=day, width=12).pack(side="left")
+        ttk.Combobox(row, textvariable=meal, values=mess_service.MEALS, state="readonly", width=11).pack(side="left", padx=8)
+        ttk.Button(row, text="Skip This Meal", style="Primary.TButton",
+                   command=lambda: self._queue(lambda m: mess_service.opt_out(day.get(), meal.get()), None)).pack(side="left")
+        for o in mess_service.my_opt_outs():
+            line = tk.Frame(card.body, bg=COLORS["surface"])
+            line.pack(fill="x", pady=(4, 0))
+            tk.Label(line, text=f"{o['meal_date']}  {o['meal']}", bg=COLORS["surface"], fg=COLORS["text_primary"], font=self.fonts["body"]).pack(side="left")
+            ttk.Button(line, text="Undo", style="Secondary.TButton",
+                       command=lambda o=o: self._queue(lambda m: mess_service.cancel_opt_out(o["meal_date"], o["meal"]), None)).pack(side="left", padx=8)
 
     def _submit(self, meal, rating, comment):
         try:
