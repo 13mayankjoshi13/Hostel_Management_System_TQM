@@ -170,3 +170,6 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 ## Batch 104: Meal skip and plates to cook
 - Student: Skip a meal card on My Mess (today up to 7 days ahead, undo allowed).
 - Mess Staff: Plates to cook table on the Mess screen (hostellers minus approved leave minus skippers, per meal, next 3 days).
+
+## Batch 105: Maintenance closes complaints through work orders
+- Maintenance Staff can no longer resolve a complaint directly (service block and no Resolve button on Duty). Completing the linked work order resolves it. Warden and other roles are unchanged.
