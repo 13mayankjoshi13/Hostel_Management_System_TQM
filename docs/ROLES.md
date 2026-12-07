@@ -163,3 +163,6 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Administrator: Room Renewals screen opens a round (term, deadline), shows keep/release/not replied, and closes the round. Closing releases rooms of students who chose Release; students who did not reply keep their rooms.
 - Student: Room renewal card on My Room (Keep or Release until the deadline).
 - Parent: read-only Room renewal row on My Child.
+
+## Batch 103: Expected visitors at the gate
+- Security Staff: Visitors screen lists today's pre-approved visitors (approved by Staff front desk) and checks them in with one click; the approval is marked used.
