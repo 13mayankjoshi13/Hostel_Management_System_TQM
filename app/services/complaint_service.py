@@ -125,9 +125,11 @@ def assign_complaint(complaint_id: int, assigned_to: str) -> None:
         conn.close()
 
 
-def resolve_complaint(complaint_id: int, resolution_notes: str) -> None:
-    """Move a complaint from 'Open' or 'Assigned' to 'Resolved'."""
+def resolve_complaint(complaint_id: int, resolution_notes: str, via_work_order: bool = False) -> None:
+    """Move a complaint from 'Open' or 'Assigned' to 'Resolved'. Maintenance Staff close complaints by completing a work order."""
     session.require_roles(session.COMPLAINT_ROLES, "resolve complaints")
+    if session.get_role() == "Maintenance Staff" and not via_work_order:
+        raise ValidationError("Maintenance complaints are closed by completing their work order.")
     complaint_id = validate_record_id(complaint_id, "Please select a valid complaint.")
     clean_notes = validate_resolution_notes(resolution_notes)
 
