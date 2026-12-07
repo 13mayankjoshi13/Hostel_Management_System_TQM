@@ -111,7 +111,7 @@ def complete(order_id, part_id=None, part_qty="") -> None:
     if rows[0]["complaint_id"]:
         try:
             note = f"Fixed under work order #{order_id}" + (f", part used: {qty:g}" if qty else "")
-            complaint_service.resolve_complaint(rows[0]["complaint_id"], note)
+            complaint_service.resolve_complaint(rows[0]["complaint_id"], note, via_work_order=True)
         except ValidationError:
             pass
     log_audit("Workshop", "Complete", str(order_id), "Success", "Work order completed.")
