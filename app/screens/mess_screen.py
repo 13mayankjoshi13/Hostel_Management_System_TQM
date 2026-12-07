@@ -28,6 +28,10 @@ class MessScreen(tk.Frame):
             form_row(self.card, fonts, 2 + i, meal, ttk.Entry(self.card, textvariable=self.vars[meal]))
         self.save_button = ttk.Button(self.card, text="Save Menu", style="Primary.TButton", command=self.save)
         self.save_button.grid(row=7, column=1, sticky="w", pady=(10, 0))
+        self.count_panel = build_panel(self.left, "Plates to cook", fonts)
+        self.count_tree = build_table(self.count_panel, ("date", "meal", "away", "skip", "plates"),
+                                      ("Date", "Meal", "On leave", "Skipping", "Plates"), (80, 80, 64, 64, 56), height=8)
+        self.count_tree.pack(fill="x")
         content = build_panel(self.right, "Student feedback, last 7 days", fonts)
         self.tree = build_table(content, ("meal", "votes", "avg", "flag"), ("Meal", "Ratings", "Average (of 5)", "Note"),
                                 (110, 80, 110, 140), height=4)
@@ -72,6 +76,11 @@ class MessScreen(tk.Frame):
         can_edit = role in session.MESS_MANAGE_ROLES
         self.save_button.state(["!disabled"] if can_edit else ["disabled"])
         self.load_day()
+        for r in self.count_tree.get_children():
+            self.count_tree.delete(r)
+        if role == "Mess Staff":
+            for h in mess_service.headcount():
+                self.count_tree.insert("", "end", values=(h["date"][5:], h["meal"], h["on_leave"], h["skipping"], h["plates"]))
         for tree in (self.tree, self.comments):
             for row in tree.get_children():
                 tree.delete(row)
