@@ -1,6 +1,6 @@
 """Mess: the daily menu (set by mess staff) and student meal feedback."""
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from app.database.db import get_connection
 from app.utils import session
@@ -239,5 +239,73 @@ def clear_queue(meal: str = None) -> None:
     except sqlite3.Error as exc:
         log_error("Mess", "DatabaseError", "High", "clear_queue", status="Open", message_reference=str(exc))
         raise ValidationError("Could not clear the queue due to a database error.")
+    finally:
+        conn.close()
+
+
+# ------------------------------------------------------------ meal opt-out and headcount
+OPTOUT_DAYS_AHEAD = 7
+
+
+def opt_out(meal_date: str, meal: str) -> None:
+    """Student tells the mess they will skip a meal, so the kitchen cooks for the right headcount."""
+    session.require_roles(("Student",), "skip a meal")
+    day = _day(meal_date)
+    if meal not in MEALS:
+        raise ValidationError("Choose a meal.")
+    today = date.today()
+    if date.fromisoformat(day) < today or date.fromisoformat(day) > today + timedelta(days=OPTOUT_DAYS_AHEAD):
+        raise ValidationError(f"You can skip meals from today up to {OPTOUT_DAYS_AHEAD} days ahead.")
+    conn = get_connection()
+    try:
+        conn.execute("INSERT OR IGNORE INTO meal_optouts (student_id, meal_date, meal) VALUES (?,?,?)",
+                     (session.get_student_id(), day, meal))
+        conn.commit()
+        log_audit("Mess", "OptOut", f"{day} {meal}", "Success", "Student will skip the meal.")
+    finally:
+        conn.close()
+
+
+def cancel_opt_out(meal_date: str, meal: str) -> None:
+    session.require_roles(("Student",), "cancel a skipped meal")
+    conn = get_connection()
+    try:
+        conn.execute("DELETE FROM meal_optouts WHERE student_id = ? AND meal_date = ? AND meal = ? AND meal_date >= date('now','localtime')",
+                     (session.get_student_id(), _day(meal_date), meal))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def my_opt_outs() -> list:
+    session.require_roles(("Student",), "view skipped meals")
+    conn = get_connection()
+    try:
+        return [dict(r) for r in conn.execute(
+            "SELECT meal_date, meal FROM meal_optouts WHERE student_id = ? AND meal_date >= date('now','localtime') ORDER BY meal_date, meal",
+            (session.get_student_id(),))]
+    finally:
+        conn.close()
+
+
+def headcount(days: int = 3) -> list:
+    """Mess Staff: per day and meal, hostellers minus those on leave or skipping = plates to cook."""
+    session.require_roles(("Mess Staff",), "view the meal headcount")
+    conn = get_connection()
+    try:
+        total = conn.execute("SELECT COUNT(DISTINCT student_id) FROM allocations WHERE status = 'Active'").fetchone()[0]
+        out = []
+        for i in range(int(days)):
+            day = (date.today() + timedelta(days=i)).isoformat()
+            away = conn.execute("""SELECT COUNT(DISTINCT l.student_id) FROM leaves l JOIN allocations a ON a.student_id = l.student_id AND a.status = 'Active'
+                                   WHERE l.status = 'On Leave' AND l.from_date <= ? AND l.to_date >= ?""", (day, day)).fetchone()[0]
+            skips = {r["meal"]: r["n"] for r in conn.execute("""SELECT o.meal, COUNT(DISTINCT o.student_id) AS n FROM meal_optouts o
+                JOIN allocations a ON a.student_id = o.student_id AND a.status = 'Active'
+                WHERE o.meal_date = ? AND NOT EXISTS (SELECT 1 FROM leaves l WHERE l.student_id = o.student_id AND l.status = 'On Leave'
+                AND l.from_date <= ? AND l.to_date >= ?) GROUP BY o.meal""", (day, day, day))}
+            for meal in MEALS:
+                s = skips.get(meal, 0)
+                out.append({"date": day, "meal": meal, "hostellers": total, "on_leave": away, "skipping": s, "plates": total - away - s})
+        return out
     finally:
         conn.close()
