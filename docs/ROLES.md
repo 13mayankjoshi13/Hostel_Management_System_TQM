@@ -166,3 +166,7 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 
 ## Batch 103: Expected visitors at the gate
 - Security Staff: Visitors screen lists today's pre-approved visitors (approved by Staff front desk) and checks them in with one click; the approval is marked used.
+
+## Batch 104: Meal skip and plates to cook
+- Student: Skip a meal card on My Mess (today up to 7 days ahead, undo allowed).
+- Mess Staff: Plates to cook table on the Mess screen (hostellers minus approved leave minus skippers, per meal, next 3 days).
