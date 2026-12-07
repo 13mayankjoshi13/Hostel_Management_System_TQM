@@ -79,7 +79,9 @@ class TestComplaintToWorkOrder(unittest.TestCase):
         from app.services import workshop_service as w, complaint_service
         self._as("Maintenance Staff")
         oid = w.create_from_complaint(self.tap, "Low")
+        self._as("Warden")
         complaint_service.resolve_complaint(self.tap, "Fixed by the plumber on Duty")
+        self._as("Maintenance Staff")
         w.complete(oid)
         self.assertEqual([o["status"] for o in w.list_orders() if o["order_id"] == oid], ["Done"])
 
