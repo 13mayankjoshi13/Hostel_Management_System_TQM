@@ -54,7 +54,8 @@ class DutyScreen(tk.Frame):
                                     (45, 150, 100, 90, 130, 140), height=10)
             ttk.Button(self.buttons, text="Take It", style="Secondary.TButton",
                        command=self.on_take).pack(side="left", padx=(0, 8))
-            ttk.Button(self.buttons, text="Resolve", style="Primary.TButton", command=self.on_resolve).pack(side="left")
+            if session.get_role() != "Maintenance Staff":
+                ttk.Button(self.buttons, text="Resolve", style="Primary.TButton", command=self.on_resolve).pack(side="left")
         else:
             self.tree = build_table(self.panel, ("student", "room"), ("Student out of the hostel", "Room"),
                                     (260, 100), height=10)
