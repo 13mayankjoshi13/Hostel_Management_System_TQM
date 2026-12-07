@@ -117,3 +117,37 @@ def visit_targets() -> list:
             "WHERE al.status = 'Active' ORDER BY s.name")]
     finally:
         conn.close()
+
+
+def expected_today() -> list:
+    """Pre-approved visitors for today who have not arrived yet (approved by the Staff front desk)."""
+    session.require_roles(("Security Staff",), "view expected visitors")
+    conn = get_connection()
+    try:
+        return [dict(r) for r in conn.execute(
+            """SELECT a.approval_id, a.student_id, s.name AS student_name, rm.room_number, a.visitor_name, a.relation, a.purpose
+               FROM visitor_preapprovals a JOIN students s ON s.student_id = a.student_id
+               LEFT JOIN allocations al ON al.student_id = a.student_id AND al.status = 'Active'
+               LEFT JOIN rooms rm ON rm.room_id = al.room_id
+               WHERE a.status = 'Expected' AND a.visitor_id IS NULL AND a.visit_date = date('now', 'localtime')
+               ORDER BY a.approval_id""")]
+    finally:
+        conn.close()
+
+
+def check_in_expected(approval_id) -> int:
+    """Check in a pre-approved visitor with one action and mark the approval as used."""
+    session.require_roles(("Security Staff",), "check in expected visitors")
+    approval_id = validate_record_id(approval_id, "Select an expected visitor first.")
+    row = next((r for r in expected_today() if r["approval_id"] == approval_id), None)
+    if row is None:
+        raise ValidationError("This visitor is not expected today or has already arrived.")
+    visitor_id = log_visitor(row["student_id"], row["visitor_name"], row["relation"], "", row["purpose"])
+    conn = get_connection()
+    try:
+        conn.execute("UPDATE visitor_preapprovals SET visitor_id = ? WHERE approval_id = ?", (visitor_id, approval_id))
+        conn.commit()
+    finally:
+        conn.close()
+    log_audit("Visitor", "ExpectedArrival", str(approval_id), "Success", "Pre-approved visitor checked in.")
+    return visitor_id
