@@ -180,3 +180,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 ## Batch 107: Meal skip cutoff and visitor no-shows
 - Student: same-day skips close at 06:00 Breakfast, 10:00 Lunch, 14:00 Snacks, 17:00 Dinner.
 - Staff: Expected Visitors shows the last 7 days with Arrived, No-show or Cancelled.
+
+## Batch 108: Room checkout and clearance
+- Student: Vacate the room card on My Services (date and reason, cancel while open).
+- Accountant: "Students leaving the hostel" panel on Dues; marks dues cleared only when nothing is unpaid.
+- Warden: Checkouts screen; completes (releases the room after checking keys and room) or declines. Needs the Accountant's clearance first. Deposit refund stays with the Accountant on Deposits and now works after checkout.
