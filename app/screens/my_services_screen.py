@@ -2,7 +2,8 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from app.services import roomchange_service, lostfound_service, laundry_service
+from datetime import date
+from app.services import checkout_service, roomchange_service, lostfound_service, laundry_service
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
 from app.theme import COLORS, build_panel, build_table, section_header, style_treeview_status_tags
@@ -39,6 +40,16 @@ class MyServicesScreen(tk.Frame):
         ld = build_panel(wrap, "Laundry", fonts)
         self.laundry = build_table(ld, ("id", "items", "status", "when"), ("ID", "Items", "Status", "Last update"), (50, 60, 100, 150), height=3)
         self.laundry.pack(fill="both", expand=True)
+        co = build_panel(wrap, "Vacate the room (checkout)", fonts)
+        self.co_text = tk.Label(co, text="", anchor="w", justify="left", bg=COLORS["surface"], fg=COLORS["text_secondary"], font=fonts["body"], wraplength=700)
+        self.co_text.pack(fill="x")
+        bar3 = tk.Frame(co, bg=COLORS["surface"])
+        bar3.pack(fill="x", pady=(8, 0))
+        self.vac, self.vac_reason = tk.StringVar(value=date.today().isoformat()), tk.StringVar()
+        ttk.Entry(bar3, textvariable=self.vac, width=12).pack(side="left")
+        ttk.Entry(bar3, textvariable=self.vac_reason, width=34).pack(side="left", padx=6)
+        ttk.Button(bar3, text="Request Checkout", style="Primary.TButton", command=self.on_checkout).pack(side="left")
+        ttk.Button(bar3, text="Cancel Request", style="Secondary.TButton", command=self.on_cancel_checkout).pack(side="left", padx=6)
         for t in (self.rc, self.lost, self.laundry):
             style_treeview_status_tags(t)
 
@@ -65,6 +76,15 @@ class MyServicesScreen(tk.Frame):
         rid = self.rc.item(sel[0])["values"][0]
         self._run(lambda: roomchange_service.withdraw(rid), "Room change")
 
+    def on_checkout(self):
+        def go():
+            checkout_service.request_checkout(self.vac.get(), self.vac_reason.get())
+            self.vac_reason.set("")
+        self._run(go, "Checkout")
+
+    def on_cancel_checkout(self):
+        self._run(checkout_service.cancel_checkout, "Checkout")
+
     def on_lost(self):
         def go():
             lostfound_service.report_lost(self.what.get(), self.where.get())
@@ -78,6 +98,17 @@ class MyServicesScreen(tk.Frame):
                 (self.lost, [("Found, at desk", f["description"], f["location"], "Open") for f in lf["found"]]
                             + [("I lost", i["description"], i["location"], i["status"]) for i in lf["lost"]]),
                 (self.laundry, [(o["order_id"], o["items"], o["status"], o["updated_at"]) for o in laundry_service.my_orders()]))
+        c = checkout_service.my_checkout()
+        if c is None or c["status"] in ("Cancelled",):
+            text = "Date (YYYY-MM-DD), reason, then Request Checkout. Dues must be clear and the Warden checks your room and keys."
+        elif c["status"] == "Requested":
+            dues = "cleared" if c["dues_cleared_at"] else (f"waiting (you owe {c['owed'] / 100:.2f})" if c["owed"] else "waiting for the Accountant")
+            text = f"Checkout for {c['vacate_on']} requested. Dues: {dues}. Room and keys: waiting for the Warden."
+        elif c["status"] == "Completed":
+            text = f"Checkout completed. Your room was released. Warden note: {c['room_note']}"
+        else:
+            text = f"Checkout declined: {c['room_note']}"
+        self.co_text.configure(text=text)
         for tree, rows in sets:
             for item in tree.get_children():
                 tree.delete(item)
