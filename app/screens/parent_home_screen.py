@@ -35,6 +35,7 @@ class ParentHomeScreen(tk.Frame):
                 ("Current outing", f"{o['outing']['destination']}, {o['outing']['out_at']} to {o['outing']['return_by'][-5:]} ({o['outing']['status']})" if o["outing"] else "None", 0),
                 ("Fees due", _rs(o["fees_due_paise"]), o["fees_due_paise"] > 0),
                 ("Fines due", _rs(o["fines_due_paise"]), o["fines_due_paise"] > 0),
+                ("Room checkout", (f"Vacating on {o['checkout']['vacate_on']}, dues {'cleared' if o['checkout']['dues_cleared_at'] else 'pending'}" if o["checkout"]["status"] == "Requested" else "Completed, room released") if o["checkout"] else "None requested", bool(o["checkout"]) and o["checkout"]["status"] == "Requested"),
                 ("Room renewal", f"{o['renewal']['term']}: {o['renewal']['choice'] or 'not answered yet'} (deadline {o['renewal']['deadline']})" if o["renewal"] else "No round open", bool(o["renewal"]) and not o["renewal"]["choice"]),
                 ("Guardian on file", f"{g['name']} ({g['relation']}), {g['phone']}" if g else "Not on file. Ask the Warden to add it.", not g),
                 ("Hostel contact", f"Warden: {o['warden']}" if o["warden"] else "Warden", 0)]
