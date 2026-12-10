@@ -151,3 +151,43 @@ def parent_view(student_id):
         return None
     mine = _rows("SELECT choice FROM renewal_responses WHERE round_id = ? AND student_id = ?", (r["round_id"], student_id))
     return {"term": r["term"], "deadline": r["deadline"], "choice": mine[0]["choice"] if mine else None}
+
+
+REMINDER_TITLE = "Room renewal reminder"
+
+
+def remind_waiting() -> dict:
+    """Notice to every student who has not answered the open round; once per student per day."""
+    _admin("send renewal reminders")
+    r = _open_round()
+    if not r:
+        raise ValidationError("No renewal round is open.")
+    body = (f"Room renewal for {r['term']}: please open My Room and choose Keep or Release by {r['deadline']}. "
+            "If you do not answer you keep your room, but the Administrator cannot plan without your reply.")
+    sent = skipped = 0
+    conn = get_connection()
+    try:
+        for row in list_responses(r["round_id"]):
+            if row["choice"] is not None:
+                continue
+            if conn.execute("SELECT 1 FROM notices WHERE student_id = ? AND title = ? AND date(created_at) = date('now')",
+                            (row["student_id"], REMINDER_TITLE)).fetchone():
+                skipped += 1
+                continue
+            conn.execute("INSERT INTO notices (title, body, audience, student_id, created_by) VALUES (?,?,'Student',?,?)",
+                         (REMINDER_TITLE, body, row["student_id"], session.get_user()))
+            sent += 1
+        conn.commit()
+    finally:
+        conn.close()
+    log_audit("Renewal", "Remind", str(r["round_id"]), "Success", f"{sent} reminder(s) sent.")
+    return {"sent": sent, "already_reminded": skipped}
+
+
+def close_if_due():
+    """Close the open round once its deadline has passed. Returns the close summary, or None when nothing was due."""
+    _admin("close the renewal round")
+    r = _open_round()
+    if r and r["deadline"] < date.today().isoformat():
+        return close_round(r["round_id"])
+    return None
