@@ -89,6 +89,13 @@ def my_checkout():
     return r
 
 
+def parent_view(student_id):
+    """Latest checkout request of the student, for the parent summary (open or completed only)."""
+    rows = _rows("SELECT vacate_on, status, dues_cleared_at FROM checkouts WHERE student_id = ? AND status IN ('Requested','Completed') "
+                 "ORDER BY checkout_id DESC LIMIT 1", (student_id,))
+    return rows[0] if rows else None
+
+
 # ------------------------------------------------------------ accountant
 def pending_dues() -> list:
     """Open requests waiting for the dues check, with what the student still owes."""
