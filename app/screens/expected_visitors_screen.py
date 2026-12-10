@@ -34,6 +34,11 @@ class ExpectedVisitorsScreen(tk.Frame):
         style_treeview_status_tags(self.tree)
         self.tree.tag_configure("today", foreground=COLORS["accent"])
         ttk.Button(panel, text="Cancel Selected", style="Secondary.TButton", command=self.on_cancel).pack(anchor="e", pady=(10, 0))
+        past = build_panel(right, "Last 7 days", fonts)
+        self.past = build_table(past, ("date", "visitor", "student", "outcome"), ("Date", "Visitor", "Student", "Outcome"), (90, 130, 130, 90), height=5)
+        self.past.pack(fill="both", expand=True)
+        style_treeview_status_tags(self.past)
+        self.past.tag_configure("noshow", foreground=COLORS["warning"])
 
     def _run(self, fn):
         try:
@@ -63,6 +68,14 @@ class ExpectedVisitorsScreen(tk.Frame):
         self._students = {f"{s['name']} ({s['registration_number']})": s["student_id"] for s in frontdesk_service.student_options()}
         self.combo["values"] = list(self._students)
         keep_selection(self.tree, self._rebuild)
+        keep_selection(self.past, self._rebuild_past)
+
+    def _rebuild_past(self):
+        for row in self.past.get_children():
+            self.past.delete(row)
+        for a in frontdesk_service.recent_outcomes():
+            self.past.insert("", "end", values=(a["visit_date"], a["visitor_name"], a["student_name"], a["outcome"]),
+                             tags=("noshow" if a["outcome"] == "No-show" else "default",))
 
     def _rebuild(self):
         for row in self.tree.get_children():
