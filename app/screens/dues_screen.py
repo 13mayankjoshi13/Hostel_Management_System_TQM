@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from app.services import finance_service
+from app.services import checkout_service, finance_service
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
 from app.theme import COLORS, build_panel, build_table, keep_selection, section_header, style_treeview_status_tags
@@ -35,6 +35,12 @@ class DuesScreen(tk.Frame):
         bar2.pack(fill="x", pady=(8, 0))
         ttk.Button(bar2, text="Send Reminder to Selected", style="Secondary.TButton", command=self.on_remind).pack(side="left", padx=(0, 8))
         ttk.Button(bar2, text="Remind All Overdue", style="Secondary.TButton", command=self.on_remind_all).pack(side="left")
+        co = build_panel(wrapper, "Students leaving the hostel: clear dues", fonts)
+        self.co_tree = build_table(co, ("id", "student", "reg", "vacate", "owed", "state"),
+                                   ("ID", "Student", "Reg. No", "Vacating", "Owes", "Dues check"), (40, 150, 90, 90, 90, 100), height=3)
+        self.co_tree.pack(fill="x")
+        style_treeview_status_tags(self.co_tree)
+        ttk.Button(co, text="Mark Dues Cleared", style="Primary.TButton", command=self.on_clear).pack(anchor="e", pady=(8, 0))
         self.history = tk.Label(panel, text="Select a student to see earlier follow-ups.", bg=COLORS["surface"],
                                 fg=COLORS["text_secondary"], font=fonts["small"], justify="left", anchor="w", wraplength=760)
         self.history.pack(fill="x", pady=(8, 0))
@@ -91,9 +97,30 @@ class DuesScreen(tk.Frame):
         except Exception as e:
             handle_unexpected_error("Dues", "reminder_all_ui", e)
 
+    def on_clear(self):
+        sel = self.co_tree.selection()
+        if not sel:
+            messagebox.showerror("No Selection", "Select a leaving student first.")
+            return
+        try:
+            checkout_service.clear_dues(self.co_tree.item(sel[0])["values"][0])
+            self.refresh()
+        except ValidationError as e:
+            messagebox.showerror("Dues", str(e))
+        except Exception as e:
+            handle_unexpected_error("Dues", "clear_dues_ui", e)
+
     def refresh(self):
+        keep_selection(self.co_tree, self._rebuild_checkouts)
         keep_selection(self.tree, self._rebuild)
         self._history()
+
+    def _rebuild_checkouts(self):
+        for row in self.co_tree.get_children():
+            self.co_tree.delete(row)
+        for r in checkout_service.pending_dues():
+            self.co_tree.insert("", "end", values=(r["checkout_id"], r["student_name"], r["reg_no"], r["vacate_on"], finance_service.rupees(r["owed"]),
+                                                   "Cleared" if r["dues_cleared_at"] else "Pending"), tags=("default",))
 
     def _rebuild(self):
         self._rows = {}
