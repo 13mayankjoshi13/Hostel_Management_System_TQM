@@ -26,6 +26,8 @@ class RenewalsScreen(tk.Frame):
         self.status.pack(anchor="w", pady=(12, 8))
         self.close_btn = ttk.Button(left, text="Close Round and Release Rooms", style="Secondary.TButton", command=self.on_close)
         self.close_btn.pack(anchor="w")
+        self.remind_btn = ttk.Button(left, text="Remind Students Who Have Not Replied", style="Secondary.TButton", command=self.on_remind)
+        self.remind_btn.pack(anchor="w", pady=(8, 0))
         panel = build_panel(right, "Answers", fonts)
         self.tree = build_table(panel, ("student", "room", "answer", "when"), ("Student", "Room", "Answer", "Answered"), (160, 80, 100, 130), height=14)
         self.tree.pack(fill="both", expand=True)
@@ -59,16 +61,30 @@ class RenewalsScreen(tk.Frame):
             messagebox.showinfo("Round closed", f"{r['released']} released, {r['kept']} kept, {r['no_reply']} did not reply (rooms unchanged).")
         self._run(go)
 
+    def on_remind(self):
+        def go():
+            r = renewal_service.remind_waiting()
+            messagebox.showinfo("Reminders", f"{r['sent']} reminder(s) sent, {r['already_reminded']} already reminded today.")
+        self._run(go)
+
     def refresh(self):
+        try:
+            auto = renewal_service.close_if_due()
+        except ValidationError:
+            auto = None
+        if auto:
+            messagebox.showinfo("Round closed", f"The deadline passed, so the round was closed: {auto['released']} released, {auto['kept']} kept, {auto['no_reply']} did not reply (rooms unchanged).")
         self._round = renewal_service.current_round()
         c = renewal_service.counts()
         if self._round:
             self.status.configure(text=f"{self._round['term']}: answers by {self._round['deadline']}.\n"
                                        f"{c['keep']} keep, {c['release']} release, {c['waiting']} not replied.")
             self.close_btn.state(["!disabled"])
+            self.remind_btn.state(["!disabled"])
         else:
             self.status.configure(text="No round is open.")
             self.close_btn.state(["disabled"])
+            self.remind_btn.state(["disabled"])
         keep_selection(self.tree, self._rebuild)
 
     def _rebuild(self):
