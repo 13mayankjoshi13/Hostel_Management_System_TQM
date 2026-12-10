@@ -186,3 +186,10 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Accountant: "Students leaving the hostel" panel on Dues; marks dues cleared only when nothing is unpaid.
 - Warden: Checkouts screen; completes (releases the room after checking keys and room) or declines. Needs the Accountant's clearance first. Deposit refund stays with the Accountant on Deposits and now works after checkout.
 - Parent: read-only Room checkout row on My Child (Batch 109).
+
+## Batch 111: Emergency SOS, Parent-Warden Messages and QR Gate
+- Student: raise an emergency SOS and view their own SOS history only.
+- Warden and Security Staff: view active SOS alerts and acknowledge, respond or resolve them; Administrator and Super Admin have the same oversight capability.
+- Parent: start/read/send messages only for the student linked to the parent login.
+- Warden, Administrator and Super Admin: view parent conversation threads and reply. Messages are private to the linked student's conversation.
+- Security Staff: scan the QR token on an approved outing pass using a keyboard-wedge QR scanner in Pass Check; manual pass number/code verification remains available.
