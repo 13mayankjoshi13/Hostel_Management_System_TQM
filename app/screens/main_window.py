@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import attendance_service, finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, renewal_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import attendance_service, finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, renewal_service, checkout_service, roommate_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -52,6 +52,7 @@ from app.screens.welfare_screen import WelfareScreen
 from app.screens.sick_room_screen import SickRoomScreen
 from app.screens.parcels_screen import ParcelsScreen
 from app.screens.renewals_screen import RenewalsScreen
+from app.screens.checkouts_screen import CheckoutsScreen
 from app.screens.parent_home_screen import ParentHomeScreen
 from app.screens.parent_fees_screen import ParentFeesScreen
 from app.screens.parent_activity_screen import ParentActivityScreen
@@ -60,6 +61,8 @@ from app.screens.my_outings_screen import MyOutingsScreen
 from app.screens.outings_screen import OutingsScreen
 from app.screens.pass_check_screen import PassCheckScreen
 from app.screens.room_changes_screen import RoomChangesScreen
+from app.screens.roommate_concerns_screen import RoommateConcernsScreen
+from app.screens.my_roommate_screen import MyRoommateScreen
 from app.screens.lost_found_screen import LostFoundScreen
 from app.screens.laundry_screen import LaundryScreen
 from app.screens.my_services_screen import MyServicesScreen
@@ -110,6 +113,7 @@ _NAV_ITEMS = [
     ("SickRoom", "Sick Room", "user"),
     ("Parcels", "Parcels", "key"),
     ("Renewals", "Room Renewals", "door"),
+    ("Checkouts", "Checkouts", "door"),
     ("ParentHome", "My Child", "user"),
     ("ParentFees", "Fee Statement", "key"),
     ("ParentActivity", "Activity", "clipboard"),
@@ -121,6 +125,8 @@ _NAV_ITEMS = [
     ("LostFound", "Lost and Found", "key"),
     ("Laundry", "Laundry", "clipboard"),
     ("MyServices", "My Services", "grid"),
+    ("MyRoommate", "Roommate", "user"),
+    ("RoommateConcerns", "Roommate Concerns", "chat"),
     ("WorkOrders", "Work Orders", "clipboard"),
     ("Parts", "Parts", "key"),
     ("Patrol", "Patrol", "door"),
@@ -155,14 +161,14 @@ _NAV_ITEMS = [
 
 _COMMON = ["Settings"]
 ROLE_SCREENS = {
-    "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyOutings", "MyDesk", "MyServices", "MyNotices", "MyDetails"] + _COMMON,
+    "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyOutings", "MyDesk", "MyServices", "MyRoommate", "MyNotices", "MyDetails"] + _COMMON,
     "Parent": ["ParentHome", "ParentFees", "ParentActivity", "ParentNotices"] + _COMMON,
     "Staff": ["Dashboard", "Parcels", "DeskRequests", "Expected", "Notices", "Workers"] + _COMMON,
     "Mess Staff": ["Duty", "ShiftLog", "Mess", "MessStock"] + _COMMON,
     "Maintenance Staff": ["Duty", "ShiftLog", "WorkOrders", "Parts"] + _COMMON,
     "Security Staff": ["Duty", "ShiftLog", "Gate", "PassCheck", "Visitors", "LostFound", "Patrol", "Incidents"] + _COMMON,
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning", "Laundry", "Supplies"] + _COMMON,
-    "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Outings", "Discipline", "Inspections", "Welfare", "SickRoom", "Medicines", "Certificates", "Events", "Calendar"] + _COMMON,
+    "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Outings", "Checkouts", "Discipline", "Inspections", "Welfare", "RoommateConcerns", "SickRoom", "Medicines", "Certificates", "Events", "Calendar"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "RoomChanges", "Renewals", "Reports", "Contacts"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
     "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
@@ -529,6 +535,8 @@ class MainWindow(tk.Tk):
                 counts["Medicines"] = health["low_stock"]
             if user["role"] == "Warden":
                 counts["Outings"] = outing_service.warden_summary()["pending"]
+                counts["Checkouts"] = checkout_service.open_count()
+                counts["RoommateConcerns"] = roommate_service.open_count()
                 counts["Attendance"] = attendance_service.night_summary()["unmarked"]
             if user["role"] == "Security Staff":
                 counts["PassCheck"] = outing_service.security_summary()["out_now"]
@@ -624,6 +632,7 @@ class MainWindow(tk.Tk):
         self.screens["SickRoom"] = SickRoomScreen(self.content, self.fonts)
         self.screens["Parcels"] = ParcelsScreen(self.content, self.fonts)
         self.screens["Renewals"] = RenewalsScreen(self.content, self.fonts)
+        self.screens["Checkouts"] = CheckoutsScreen(self.content, self.fonts)
         self.screens["ParentHome"] = ParentHomeScreen(self.content, self.fonts)
         self.screens["ParentFees"] = ParentFeesScreen(self.content, self.fonts)
         self.screens["ParentActivity"] = ParentActivityScreen(self.content, self.fonts)
@@ -632,6 +641,8 @@ class MainWindow(tk.Tk):
         self.screens["Outings"] = OutingsScreen(self.content, self.fonts)
         self.screens["PassCheck"] = PassCheckScreen(self.content, self.fonts)
         self.screens["RoomChanges"] = RoomChangesScreen(self.content, self.fonts)
+        self.screens["RoommateConcerns"] = RoommateConcernsScreen(self.content, self.fonts)
+        self.screens["MyRoommate"] = MyRoommateScreen(self.content, self.fonts)
         self.screens["LostFound"] = LostFoundScreen(self.content, self.fonts)
         self.screens["Laundry"] = LaundryScreen(self.content, self.fonts)
         self.screens["MyServices"] = MyServicesScreen(self.content, self.fonts)
