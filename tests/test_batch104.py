@@ -38,7 +38,7 @@ class TestHeadcount(unittest.TestCase):
 
     def test_headcount(self):
         from app.services import mess_service as m
-        today = date.today().isoformat()
+        today = (date.today() + timedelta(days=1)).isoformat()
         self._as("Student", self.s[0]); m.opt_out(today, "Lunch"); m.opt_out(today, "Lunch")
         self._as("Student", self.s[1]); m.opt_out(today, "Lunch"); m.opt_out(today, "Dinner")
         self.assertEqual([o["meal"] for o in m.my_opt_outs()], ["Dinner", "Lunch"])
@@ -51,7 +51,7 @@ class TestHeadcount(unittest.TestCase):
 
     def test_leave_not_double_counted(self):
         from app.services import mess_service as m, leave_service
-        today = date.today().isoformat()
+        today = (date.today() + timedelta(days=1)).isoformat()
         self._as("Student", self.s[0]); m.opt_out(today, "Lunch")
         self._as("Warden")
         leave_service.record_leave(self.s[0], today, (date.today() + timedelta(days=1)).isoformat(), "Home visit")
