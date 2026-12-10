@@ -176,3 +176,7 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 
 ## Batch 106: Renewal reminders and close at deadline
 - Administrator: "Remind Students Who Have Not Replied" sends a notice once per student per day; opening Room Renewals after the deadline closes the round automatically (releases only students who chose Release).
+
+## Batch 107: Meal skip cutoff and visitor no-shows
+- Student: same-day skips close at 06:00 Breakfast, 10:00 Lunch, 14:00 Snacks, 17:00 Dinner.
+- Staff: Expected Visitors shows the last 7 days with Arrived, No-show or Cancelled.
