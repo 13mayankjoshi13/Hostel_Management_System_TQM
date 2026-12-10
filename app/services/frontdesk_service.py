@@ -176,6 +176,16 @@ def list_preapprovals(upcoming_only=True, limit=200) -> list:
                  (int(upcoming_only), int(limit)))
 
 
+def recent_outcomes(days=7) -> list:
+    """Past approvals with what happened: Arrived, No-show or Cancelled."""
+    _desk("view past visitor approvals")
+    return _rows("""SELECT a.approval_id, s.name AS student_name, a.visitor_name, a.relation, a.visit_date, a.purpose,
+                           CASE WHEN a.status = 'Cancelled' THEN 'Cancelled' WHEN a.visitor_id IS NOT NULL THEN 'Arrived' ELSE 'No-show' END AS outcome
+                    FROM visitor_preapprovals a JOIN students s ON s.student_id = a.student_id
+                    WHERE a.visit_date < date('now','localtime') AND a.visit_date >= date('now','localtime', ?)
+                    ORDER BY a.visit_date DESC, a.approval_id DESC""", (f"-{int(days)} days",))
+
+
 # ------------------------------------------------------------ student view
 def my_desk() -> dict:
     sid = _my_id()
