@@ -671,3 +671,17 @@ Not verified: Windows rendering (screenshots were taken under Xvfb on Linux; the
 ## Batch 85
 - Hostel map: filters (hostel, floor, status), room sort (number, most vacant, most occupied), floor order, wrapped 6-column room tiles, hostels stacked full width, per-floor facility chips (washrooms, water cooler, stairs; ground floor adds entrance, warden office, common room, mess). Facilities are fixed defaults, not stored in the database.
 - Tests: 341 pass.
+
+---
+
+## Batch 111 — Emergency SOS, Parent-Warden Messaging and QR Gate Verification
+
+The uploaded repository ZIP includes Batch 111 implementation files.
+
+- `emergency_sos` stores student emergency alerts, room snapshot, status, handler and response note. Student can raise one active SOS; Warden/Security/Admin/Super Admin can acknowledge, mark responding and resolve. Audit entries are written.
+- `parent_messages` stores private student-linked parent/Warden messages. Parent scope comes from `session.get_student_id()` and cannot be supplied by the parent UI. Warden/Admin/Super Admin select student threads and reply. Messages are limited to 1,000 characters.
+- Approved outings receive a random `qr_token`. Printable pass includes a QR image when optional `qrcode[pil]` is installed. Security can use a keyboard-wedge scanner to type the token into Pass Check and use Let Out / Let In. Existing pass number + code remains a fallback. This is not webcam scanning.
+- Navigation: Student gets Emergency SOS; Parent gets Parent-Warden Messages; Warden gets Emergency SOS and Parent-Warden Messages; Security Staff gets Emergency SOS and QR Gate Verification (Pass Check).
+- New files: `app/services/safety_service.py`, `app/screens/emergency_sos_screen.py`, `app/services/parent_message_service.py`, `app/screens/parent_messages_screen.py`, `tests/test_batch111.py`.
+- DB: `emergency_sos`, `parent_messages`, and additive `outings.qr_token` migration.
+- Follow-up validation: run `python -m unittest discover -s tests`. Check tkinter screens on the target Windows environment. SOS is an in-app alert only; no SMS or cellular dispatch is configured.
