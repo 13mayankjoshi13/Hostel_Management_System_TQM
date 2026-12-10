@@ -770,6 +770,31 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS emergency_sos (
+            sos_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            room_number TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            details TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'Open' CHECK(status IN ('Open','Acknowledged','Responding','Resolved')),
+            response_note TEXT NOT NULL DEFAULT '',
+            handled_by TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS parent_messages (
+            message_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            sender_role TEXT NOT NULL CHECK(sender_role IN ('Parent','Warden','Administrator','Super Admin')),
+            sender_name TEXT NOT NULL,
+            body TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
@@ -785,6 +810,7 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         ("leaves", "decision_note", "TEXT"),
         ("work_orders", "complaint_id", "INTEGER"),
         ("visitor_preapprovals", "visitor_id", "INTEGER"),
+        ("outings", "qr_token", "TEXT"),
     ):
         existing = {row[1] for row in cur.execute(f"PRAGMA table_info({table})")}
         if column not in existing:
