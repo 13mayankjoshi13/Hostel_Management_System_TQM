@@ -185,3 +185,4 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Student: Vacate the room card on My Services (date and reason, cancel while open).
 - Accountant: "Students leaving the hostel" panel on Dues; marks dues cleared only when nothing is unpaid.
 - Warden: Checkouts screen; completes (releases the room after checking keys and room) or declines. Needs the Accountant's clearance first. Deposit refund stays with the Accountant on Deposits and now works after checkout.
+- Parent: read-only Room checkout row on My Child (Batch 109).
