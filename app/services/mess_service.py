@@ -245,6 +245,8 @@ def clear_queue(meal: str = None) -> None:
 
 # ------------------------------------------------------------ meal opt-out and headcount
 OPTOUT_DAYS_AHEAD = 7
+# Hour of the day after which a meal can no longer be skipped the same day (the kitchen has started cooking).
+MEAL_CUTOFF_HOUR = {"Breakfast": 6, "Lunch": 10, "Snacks": 14, "Dinner": 17}
 
 
 def opt_out(meal_date: str, meal: str) -> None:
@@ -256,6 +258,8 @@ def opt_out(meal_date: str, meal: str) -> None:
     today = date.today()
     if date.fromisoformat(day) < today or date.fromisoformat(day) > today + timedelta(days=OPTOUT_DAYS_AHEAD):
         raise ValidationError(f"You can skip meals from today up to {OPTOUT_DAYS_AHEAD} days ahead.")
+    if day == today.isoformat() and datetime.now().hour >= MEAL_CUTOFF_HOUR[meal]:
+        raise ValidationError(f"{meal} can only be skipped before {MEAL_CUTOFF_HOUR[meal]}:00. The kitchen has started cooking.")
     conn = get_connection()
     try:
         conn.execute("INSERT OR IGNORE INTO meal_optouts (student_id, meal_date, meal) VALUES (?,?,?)",
