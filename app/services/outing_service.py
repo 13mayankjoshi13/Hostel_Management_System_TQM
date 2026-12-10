@@ -158,12 +158,20 @@ def render_pass_html(outing_id) -> str:
             ("Purpose", o["purpose"]), ("Leave at", o["out_at"]), ("Return by", o["return_by"]),
             ("Permission", f"{o['guardian_name']} ({o['permission_mode']})"), ("Approved by", o["decided_by"])]
     body = "".join(f"<tr><th>{e(str(k))}</th><td>{e(str(v))}</td></tr>" for k, v in data)
+    qr_markup = f"<p><strong>Gate QR</strong></p><p>{e(o.get('qr_token') or '')}</p>"
+    try:
+        import base64, io, qrcode
+        image = qrcode.make(o.get("qr_token") or o["pass_number"])
+        stream = io.BytesIO(); image.save(stream, format="PNG")
+        qr_markup = '<p><strong>Scan at the gate</strong></p><img width="180" height="180" src="data:image/png;base64,' + base64.b64encode(stream.getvalue()).decode("ascii") + '">'
+    except ImportError:
+        pass
     return f"""<!doctype html><html><head><meta charset="utf-8"><title>Outing pass {e(o['pass_number'])}</title>
 <style>body{{font-family:Segoe UI,Arial,sans-serif;margin:40px auto;max-width:560px;color:#111}}
 h1{{font-size:20px;margin:0}}p.sub{{color:#555;margin:2px 0 20px}}table{{width:100%;border-collapse:collapse}}
 th,td{{text-align:left;padding:8px 6px;border-bottom:1px solid #ddd}}th{{width:40%;color:#555;font-weight:600}}
 .foot{{margin-top:24px;color:#777;font-size:12px}}@media print{{body{{margin:0}}}}</style></head><body onload="window.print()">
-<h1>Hostel Management System</h1><p class="sub">Outing pass</p><table>{body}</table>
+<h1>Hostel Management System</h1><p class="sub">Outing pass</p><table>{body}</table>{qr_markup}
 <p class="foot">Show this pass and the code at the gate. Valid only on the date above and only once. Return after the time shown is recorded as late.</p></body></html>"""
 
 
@@ -206,10 +214,11 @@ def grant(outing_id, mode, spoke_to, note="") -> str:
         raise ValidationError("This outing time has already passed.")
     number = f"OUT-{datetime.now().year}-{outing_id:05d}"
     code = f"{secrets.randbelow(900000) + 100000}"
+    qr_token = secrets.token_urlsafe(24)
     note = " ".join(str(note or "").split())[:150]
     _exec("UPDATE outings SET status = 'Approved', permission_mode = ?, permission_note = ?, decided_by = ?, decided_at = datetime('now'), "
-          "pass_number = ?, pass_code = ? WHERE outing_id = ?",
-          (mode, f"Spoke to {spoke_to}" + (f". {note}" if note else ""), session.get_user(), number, code, outing_id))
+          "pass_number = ?, pass_code = ?, qr_token = ? WHERE outing_id = ?",
+          (mode, f"Spoke to {spoke_to}" + (f". {note}" if note else ""), session.get_user(), number, code, qr_token, outing_id))
     log_audit("Outing", "Grant", str(outing_id), "Success", f"Pass {number} issued.")
     return number
 
@@ -293,3 +302,22 @@ def security_summary() -> dict:
     rows = todays_passes()
     return {"expected_out": sum(1 for r in rows if r["status"] == "Approved"), "out_now": sum(1 for r in rows if r["status"] == "Out"),
             "overdue": sum(1 for r in rows if r["overdue"])}
+
+
+def find_qr(token) -> dict:
+    _security("scan outing QR passes")
+    token = str(token or "").strip()
+    if len(token) < 20 or len(token) > 100:
+        raise ValidationError("Scan a valid outing QR code.")
+    rows = _rows("SELECT o.*,s.name AS student_name,s.registration_number FROM outings o JOIN students s ON s.student_id=o.student_id WHERE o.qr_token=?", (token,))
+    if not rows:
+        raise ValidationError("This QR code is invalid or has been revoked.")
+    return rows[0]
+
+def mark_left_qr(token) -> None:
+    o=find_qr(token)
+    mark_left(o["pass_number"],o["pass_code"])
+
+def mark_returned_qr(token) -> bool:
+    o=find_qr(token)
+    return mark_returned(o["pass_number"],o["pass_code"])
