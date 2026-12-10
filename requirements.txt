@@ -1,2 +1,5 @@
 # No third-party packages required for the application foundation.
 # Uses only the Python standard library: sqlite3, tkinter, csv, datetime, unittest.
+
+# Optional QR image generation for printable outing passes
+qrcode[pil]>=7.4

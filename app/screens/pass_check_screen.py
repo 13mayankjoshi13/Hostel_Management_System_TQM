@@ -13,12 +13,12 @@ class PassCheckScreen(tk.Frame):
     def __init__(self, parent, fonts):
         super().__init__(parent, bg=COLORS["background"])
         self.fonts = fonts
-        section_header(self, "Pass Check", "Enter the pass number and code shown on the student's pass.", fonts)
+        section_header(self, "QR Gate Verification", "Scan the approved outing QR with a scanner, or enter its token. A scanner types the token into this field.", fonts)
         left, right = split_layout(self, 400)
         card = form_card(left, "Check a pass", fonts)
         self.number, self.code = tk.StringVar(), tk.StringVar()
-        form_row(card, fonts, 0, "Pass number", ttk.Entry(card, textvariable=self.number))
-        form_row(card, fonts, 1, "Code", ttk.Entry(card, textvariable=self.code))
+        form_row(card, fonts, 0, "QR token / Pass number", ttk.Entry(card, textvariable=self.number))
+        form_row(card, fonts, 1, "Verification code (manual fallback)", ttk.Entry(card, textvariable=self.code))
         ttk.Button(card, text="Check", style="Secondary.TButton", command=self.on_check).grid(row=2, column=1, sticky="w", pady=(10, 0))
         self.detail = tk.Label(left, text="", justify="left", anchor="w", bg=COLORS["background"], fg=COLORS["text_primary"],
                                font=fonts["body"], wraplength=360)
@@ -45,20 +45,24 @@ class PassCheckScreen(tk.Frame):
 
     def on_check(self):
         def go():
-            o = outing_service.find_pass(self.number.get(), self.code.get())
+            token = self.number.get().strip()
+            o = outing_service.find_qr(token) if len(token) >= 20 and not self.code.get().strip() else outing_service.find_pass(token, self.code.get())
             self.detail.configure(text=f"{o['student_name']} ({o['registration_number']})\n{o['destination']}\n"
                                        f"Leave {o['out_at']}, back by {o['return_by']}\nStatus: {o['status']}")
         self._run(go)
 
     def on_out(self):
         def go():
-            outing_service.mark_left(self.number.get(), self.code.get())
+            token = self.number.get().strip()
+            if len(token) >= 20 and not self.code.get().strip(): outing_service.mark_left_qr(token)
+            else: outing_service.mark_left(token, self.code.get())
             self.detail.configure(text="Marked out. Gate log updated.")
         self._run(go)
 
     def on_in(self):
         def go():
-            late = outing_service.mark_returned(self.number.get(), self.code.get())
+            token = self.number.get().strip()
+            late = outing_service.mark_returned_qr(token) if len(token) >= 20 and not self.code.get().strip() else outing_service.mark_returned(token, self.code.get())
             self.detail.configure(text="Returned LATE. Recorded for the Warden." if late else "Returned on time. Gate log updated.")
         self._run(go)
 
