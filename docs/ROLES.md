@@ -173,3 +173,6 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 
 ## Batch 105: Maintenance closes complaints through work orders
 - Maintenance Staff can no longer resolve a complaint directly (service block and no Resolve button on Duty). Completing the linked work order resolves it. Warden and other roles are unchanged.
+
+## Batch 106: Renewal reminders and close at deadline
+- Administrator: "Remind Students Who Have Not Replied" sends a notice once per student per day; opening Room Renewals after the deadline closes the round automatically (releases only students who chose Release).
