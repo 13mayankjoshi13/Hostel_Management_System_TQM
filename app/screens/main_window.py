@@ -60,6 +60,8 @@ from app.screens.parent_notices_screen import ParentNoticesScreen
 from app.screens.my_outings_screen import MyOutingsScreen
 from app.screens.outings_screen import OutingsScreen
 from app.screens.pass_check_screen import PassCheckScreen
+from app.screens.emergency_sos_screen import EmergencySOSScreen
+from app.screens.parent_messages_screen import ParentMessagesScreen
 from app.screens.room_changes_screen import RoomChangesScreen
 from app.screens.roommate_concerns_screen import RoommateConcernsScreen
 from app.screens.my_roommate_screen import MyRoommateScreen
@@ -118,6 +120,8 @@ _NAV_ITEMS = [
     ("ParentFees", "Fee Statement", "key"),
     ("ParentActivity", "Activity", "clipboard"),
     ("ParentNotices", "Notices and Events", "chat"),
+    ("ParentMessages", "Parent–Warden Messages", "chat"),
+    ("EmergencySOS", "Emergency SOS", "alert-triangle"),
     ("MyOutings", "My Outings", "door"),
     ("Outings", "Outings", "door"),
     ("PassCheck", "Pass Check", "door"),
@@ -161,14 +165,14 @@ _NAV_ITEMS = [
 
 _COMMON = ["Settings"]
 ROLE_SCREENS = {
-    "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyOutings", "MyDesk", "MyServices", "MyRoommate", "MyNotices", "MyDetails"] + _COMMON,
-    "Parent": ["ParentHome", "ParentFees", "ParentActivity", "ParentNotices"] + _COMMON,
+    "Student": ["StudentHome", "MyRoom", "MyComplaints", "MyLeave", "MyFines", "MyMess", "MyOutings", "MyDesk", "MyServices", "MyRoommate", "MyNotices", "MyDetails", "EmergencySOS"] + _COMMON,
+    "Parent": ["ParentHome", "ParentFees", "ParentActivity", "ParentNotices", "ParentMessages"] + _COMMON,
     "Staff": ["Dashboard", "Parcels", "DeskRequests", "Expected", "Notices", "Workers"] + _COMMON,
     "Mess Staff": ["Duty", "ShiftLog", "Mess", "MessStock"] + _COMMON,
     "Maintenance Staff": ["Duty", "ShiftLog", "WorkOrders", "Parts"] + _COMMON,
-    "Security Staff": ["Duty", "ShiftLog", "Gate", "PassCheck", "Visitors", "LostFound", "Patrol", "Incidents"] + _COMMON,
+    "Security Staff": ["Duty", "ShiftLog", "Gate", "PassCheck", "Visitors", "LostFound", "Patrol", "Incidents", "EmergencySOS"] + _COMMON,
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning", "Laundry", "Supplies"] + _COMMON,
-    "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Outings", "Checkouts", "Discipline", "Inspections", "Welfare", "RoommateConcerns", "SickRoom", "Medicines", "Certificates", "Events", "Calendar"] + _COMMON,
+    "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Outings", "Checkouts", "Discipline", "Inspections", "Welfare", "RoommateConcerns", "SickRoom", "Medicines", "Certificates", "Events", "Calendar", "EmergencySOS", "ParentMessages"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "RoomChanges", "Renewals", "Reports", "Contacts"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
     "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
@@ -637,6 +641,8 @@ class MainWindow(tk.Tk):
         self.screens["ParentFees"] = ParentFeesScreen(self.content, self.fonts)
         self.screens["ParentActivity"] = ParentActivityScreen(self.content, self.fonts)
         self.screens["ParentNotices"] = ParentNoticesScreen(self.content, self.fonts)
+        self.screens["ParentMessages"] = ParentMessagesScreen(self.content, self.fonts)
+        self.screens["EmergencySOS"] = EmergencySOSScreen(self.content, self.fonts)
         self.screens["MyOutings"] = MyOutingsScreen(self.content, self.fonts)
         self.screens["Outings"] = OutingsScreen(self.content, self.fonts)
         self.screens["PassCheck"] = PassCheckScreen(self.content, self.fonts)
