@@ -95,6 +95,15 @@ class TestCheckout(unittest.TestCase):
         c.decline_checkout(cid, "Exams ongoing")
         self.assertEqual(c.list_requests(False)[0]["status"], "Declined")
 
+    def test_parent_sees_checkout(self):
+        from app.services import checkout_service as c, parent_service
+        self._as("Parent", self.sid)
+        self.assertIsNone(parent_service.overview()["checkout"])
+        self._as("Student", self.sid)
+        c.request_checkout(date.today().isoformat(), "Leaving")
+        self._as("Parent", self.sid)
+        self.assertEqual(parent_service.overview()["checkout"]["status"], "Requested")
+
     def test_ownership(self):
         from app.services import checkout_service as c
         self._as("Student", self.sid)
