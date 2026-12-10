@@ -2,7 +2,7 @@
 from datetime import date, datetime, timedelta
 
 from app.database.db import get_connection
-from app.services import renewal_service
+from app.services import checkout_service, renewal_service
 from app.utils import session
 from app.utils.timefmt import localise_rows
 from app.utils.validation import ValidationError
@@ -50,6 +50,7 @@ def overview() -> dict:
             "on_leave": on_leave, "gate": localise_rows(gate, "logged_at")[0] if gate else None,
             "fees_due_paise": due, "fines_due_paise": fines, "outing": outing[0] if outing else None,
             "renewal": renewal_service.parent_view(sid) if room else None,
+            "checkout": checkout_service.parent_view(sid),
             "guardian": guardian[0] if guardian else None, "warden": warden[0]["username"] if warden else None}
 
 
