@@ -795,6 +795,15 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS student_id_cards (
+            student_id INTEGER PRIMARY KEY REFERENCES students(student_id),
+            token TEXT NOT NULL UNIQUE,
+            issued_at TEXT NOT NULL DEFAULT (datetime('now')),
+            revoked INTEGER NOT NULL DEFAULT 0
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
