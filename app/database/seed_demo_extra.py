@@ -1,0 +1,180 @@
+"""Demo data for the newer features, tied to the demo accounts (student, parent, warden, ...). Safe to re-run."""
+import sqlite3
+from datetime import date, datetime, timedelta
+
+from app.database import db as db_module
+
+
+def _first(cur, sql, params=()):
+    rows = cur.execute(sql, params).fetchall()
+    return rows[0][0] if rows else None
+
+
+ROOMMATES = ("Harshit Joshi", "Karan Das", "Rahul Mehra", "Rohan Gupta", "Sagar Joshi", "Tanmay Pandey")
+
+
+def _add_roommates(cur, demo, count):
+    """A small boys' block so the demo has roommates, a queue, dues and so on, even on a fresh database."""
+    room_id = _first(cur, "SELECT room_id FROM allocations WHERE student_id = ? AND status = 'Active'", (demo,))
+    for i, name in enumerate(ROOMMATES[:count]):
+        reg = f"24103020{40 + i}"
+        if _first(cur, "SELECT 1 FROM students WHERE registration_number = ?", (reg,)):
+            continue
+        cur.execute("INSERT INTO students (name, registration_number, contact_number, gender) VALUES (?,?,?, 'Male')",
+                    (name, reg, f"98765433{i:02d}"))
+        sid = cur.lastrowid
+        share = i == 0 and room_id and _first(
+            cur, "SELECT 1 FROM rooms r WHERE r.room_id = ? AND r.capacity > (SELECT COUNT(*) FROM allocations a WHERE a.room_id = r.room_id AND a.status = 'Active')", (room_id,))
+        if share:
+            rid = room_id
+        else:
+            cur.execute("INSERT INTO rooms (room_number, room_type, capacity, floor, hostel_type) VALUES (?, 'Single', 1, 1, 'Boys')", (f"D1{i:02d}",))
+            rid = cur.lastrowid
+        cur.execute("INSERT INTO allocations (student_id, room_id, status) VALUES (?,?, 'Active')", (sid, rid))
+
+
+def _seed_bugs():
+    from app.database import log_bugs
+    from app.services import bug_service
+    from app.utils import session
+
+    session.set_session("hostel_admin", "Administrator")
+    try:
+        log_bugs.run()
+        titles = {b["title"] for b in bug_service.get_all_bugs()}
+        extra = [
+            ("UI", "UI/UX", "Parent portal shows no hint when no messages exist yet",
+             "A parent opening Messages for the first time sees an empty box with no guidance.", "Low", "Low", "close"),
+            ("Other", "Functional", "Outing pass QR image needs the optional qrcode package",
+             "Without the package the printed pass shows only the token text.", "Medium", "Medium", "open"),
+            ("Other", "Validation", "Scanner input with trailing spaces fails the pass check",
+             "Keyboard-wedge scanners add a trailing space or newline, so a valid token is reported as not found.", "High", "High", "progress"),
+        ]
+        for module, category, title, desc, sev, prio, end in extra:
+            if title in titles:
+                continue
+            bid = bug_service.log_bug(module, category, title, desc, sev, prio, reported_by="Mayank")
+            if end in ("close", "progress"):
+                bug_service.start_progress(bid)
+            if end == "close":
+                bug_service.mark_fixed(bid, "No empty-state text was written.", "Added a short empty-state message.",
+                                       "tests/test_batch111.py", fixed_by="Mayank")
+                bug_service.close_bug(bid)
+    finally:
+        session.clear_session()
+
+
+def seed_extra(db_path=None):
+    conn = sqlite3.connect(db_path or db_module.DATABASE_PATH)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+    try:
+        demo = _first(cur, "SELECT student_id FROM users WHERE username = 'student'")
+        if not demo:
+            return
+        room = cur.execute("SELECT a.room_id, r.room_number FROM allocations a JOIN rooms r ON r.room_id = a.room_id "
+                           "WHERE a.student_id = ? AND a.status = 'Active'", (demo,)).fetchone()
+        existing = _first(cur, "SELECT COUNT(*) FROM allocations WHERE status = 'Active' AND student_id != ?", (demo,)) or 0
+        if existing < 6:
+            _add_roommates(cur, demo, 6 - existing)
+            conn.commit()
+        others = [r[0] for r in cur.execute("SELECT student_id FROM allocations WHERE status = 'Active' AND student_id != ? "
+                                            "ORDER BY student_id LIMIT 6", (demo,))]
+        now = datetime.now()
+        today = date.today()
+        stamp = lambda days=0, hours=0: (now + timedelta(days=days, hours=hours)).strftime("%Y-%m-%d %H:%M")
+        ts = lambda days=0, hours=0: (now + timedelta(days=days, hours=hours)).strftime("%Y-%m-%d %H:%M:%S")
+        d = lambda days=0: (today + timedelta(days=days)).isoformat()
+
+        if not _first(cur, "SELECT 1 FROM parent_messages WHERE student_id = ?", (demo,)):
+            for days, role, who, body in (
+                (-3, "Parent", "parent", "Good evening. Mayank mentioned a tap leaking in his room. Has it been looked at?"),
+                (-3, "Warden", "warden", "Good evening. Yes, it is with maintenance and a work order is open. It should be fixed this week."),
+                (-1, "Parent", "parent", "Thank you. He plans to come home on Saturday. Please approve his outing once I confirm on the phone."),
+                (-1, "Warden", "warden", "Noted. I will call you on the number on file before approving the outing pass."),
+            ):
+                cur.execute("INSERT INTO parent_messages (student_id, sender_role, sender_name, body, created_at) VALUES (?,?,?,?,?)",
+                            (demo, role, who, body, ts(days)))
+
+        if not _first(cur, "SELECT 1 FROM outings WHERE student_id = ?", (demo,)):
+            g = cur.execute("SELECT name, phone FROM guardians WHERE student_id = ?", (demo,)).fetchone()
+            gname, gphone = (g["name"], g["phone"]) if g else ("Demo Parent", "9876500000")
+            year = today.year
+            cur.execute("INSERT INTO outings (student_id, destination, purpose, out_at, return_by, status, guardian_name, guardian_phone, "
+                        "permission_mode, permission_note, decided_by, decided_at, pass_number, pass_code, qr_token, left_at, returned_at, late) "
+                        "VALUES (?,?,?,?,?, 'Returned', ?,?, 'Phone call', 'Spoke to father', 'warden', ?, ?, '482913', 'demo-qr-returned', ?, ?, 0)",
+                        (demo, "City Library", "Study material", stamp(-6, -4), stamp(-6, 2), gname, gphone, ts(-7),
+                         f"OUT-{year}-90001", stamp(-6, -4), stamp(-6, 1)))
+            cur.execute("INSERT INTO outings (student_id, destination, purpose, out_at, return_by, status, guardian_name, guardian_phone, "
+                        "permission_mode, permission_note, decided_by, decided_at, pass_number, pass_code, qr_token) "
+                        "VALUES (?,?,?,?,?, 'Approved', ?,?, 'Phone call', 'Parent confirmed on call', 'warden', ?, ?, '730154', 'demo-qr-approved')",
+                        (demo, "Home (Dehradun)", "Weekend family visit", stamp(1, 0), stamp(1, 8), gname, gphone, ts(-1), f"OUT-{year}-90002"))
+            if others:
+                cur.execute("INSERT INTO outings (student_id, destination, purpose, out_at, return_by, status, guardian_name, guardian_phone) "
+                            "VALUES (?,?,?,?,?, 'Pending', 'Guardian', '9876500001')",
+                            (others[0], "Market", "Buy stationery", stamp(1, 2), stamp(1, 6)))
+
+        if not _first(cur, "SELECT 1 FROM emergency_sos WHERE student_id = ?", (demo,)):
+            cur.execute("INSERT INTO emergency_sos (student_id, room_number, kind, details, status, response_note, handled_by, created_at, updated_at) "
+                        "VALUES (?,?, 'Medical', 'Severe headache and dizziness', 'Resolved', 'Taken to the sick room, rested, fine now.', 'warden', ?, ?)",
+                        (demo, room["room_number"] if room else "A201", ts(-9), ts(-9, 1)))
+            if len(others) > 1:
+                r2 = _first(cur, "SELECT r.room_number FROM allocations a JOIN rooms r ON r.room_id = a.room_id WHERE a.student_id = ? AND a.status = 'Active'", (others[1],))
+                cur.execute("INSERT INTO emergency_sos (student_id, room_number, kind, details, status, created_at, updated_at) "
+                            "VALUES (?,?, 'Security', 'Unknown person near the back stairs', 'Open', ?, ?)", (others[1], r2 or "-", ts(0, -1), ts(0, -1)))
+                cur.execute("INSERT INTO emergency_sos (student_id, room_number, kind, details, status, response_note, handled_by, created_at, updated_at) "
+                            "VALUES (?,?, 'Fire', 'Smell of burning from the extension board', 'Responding', 'Security checking the floor.', 'security_staff', ?, ?)",
+                            (others[2] if len(others) > 2 else others[1], r2 or "-", ts(0, -2), ts(0, -2)))
+
+        if room and not _first(cur, "SELECT 1 FROM roommate_concerns WHERE student_id = ?", (demo,)):
+            cur.execute("INSERT INTO roommate_concerns (student_id, room_id, topic, details, status, warden_note, created_at, decided_at) "
+                        "VALUES (?,?, 'Noise', 'Music continues after 11 pm on weekdays and affects study.', 'Acknowledged', 'Spoke to the room. Will recheck next week.', ?, ?)",
+                        (demo, room["room_id"], ts(-4), ts(-3)))
+
+        if not _first(cur, "SELECT 1 FROM renewal_rounds"):
+            cur.execute("INSERT INTO renewal_rounds (term, deadline, status, opened_by) VALUES ('Spring 2027', ?, 'Open', 'hostel_admin')", (d(14),))
+            rid = cur.lastrowid
+            for i, sid in enumerate(others[:4]):
+                cur.execute("INSERT INTO renewal_responses (round_id, student_id, choice) VALUES (?,?,?)", (rid, sid, "Release" if i == 3 else "Keep"))
+
+        if len(others) > 4 and not _first(cur, "SELECT 1 FROM checkouts"):
+            cur.execute("INSERT INTO checkouts (student_id, vacate_on, reason, dues_cleared_by, dues_cleared_at) VALUES (?,?, 'Course finished, moving out', 'accountant', ?)",
+                        (others[4], d(3), ts(-1)))
+            if len(others) > 5:
+                cur.execute("INSERT INTO checkouts (student_id, vacate_on, reason) VALUES (?,?, 'Shifting to a rented flat')", (others[5], d(10)))
+
+        if not _first(cur, "SELECT 1 FROM meal_optouts"):
+            for sid, days, meal in ((demo, 1, "Lunch"), (demo, 2, "Dinner")) + tuple((o, 1, "Dinner") for o in others[:3]):
+                cur.execute("INSERT OR IGNORE INTO meal_optouts (student_id, meal_date, meal) VALUES (?,?,?)", (sid, d(days), meal))
+        if not _first(cur, "SELECT 1 FROM meal_feedback WHERE student_id = ?", (demo,)):
+            for days, meal, rating, text in ((-1, "Dinner", 4, "Dal was good"), (-1, "Lunch", 3, "Rice undercooked"), (-2, "Breakfast", 5, "Poha was great")):
+                cur.execute("INSERT OR IGNORE INTO meal_feedback (student_id, menu_date, meal, rating, comment) VALUES (?,?,?,?,?)", (demo, d(days), meal, rating, text))
+
+        if not _first(cur, "SELECT 1 FROM complaints WHERE description LIKE 'Tap is leaking%'"):
+            cur.execute("INSERT INTO complaints (student_id, category, description, status, assigned_to, created_at) VALUES (?, 'Maintenance', "
+                        "'Tap is leaking in the room washbasin', 'Assigned', 'maintenance_staff', ?)", (demo, ts(-3)))
+            cid = cur.lastrowid
+            cur.execute("INSERT INTO work_orders (location, title, priority, status, created_by, complaint_id, created_at) VALUES (?, 'Fix leaking tap', 'Medium', 'In Progress', 'maintenance_staff', ?, ?)",
+                        (f"Room {room['room_number']}" if room else "Block A", cid, ts(-2)))
+
+        if not _first(cur, "SELECT 1 FROM deposits WHERE student_id = ?", (demo,)):
+            cur.execute("INSERT INTO deposits (student_id, amount_paise, received_on, status, received_by) VALUES (?, 500000, ?, 'Held', 'accountant')", (demo, d(-120)))
+
+        visit = _first(cur, "SELECT visit_id FROM health_visits WHERE student_id = ? ORDER BY visit_id LIMIT 1", (demo,))
+        med = _first(cur, "SELECT medicine_id FROM medicine_stock ORDER BY medicine_id LIMIT 1")
+        if visit and med and not _first(cur, "SELECT 1 FROM medicine_issues WHERE visit_id = ?", (visit,)):
+            cur.execute("INSERT INTO medicine_issues (visit_id, medicine_id, quantity) VALUES (?,?,2)", (visit, med))
+
+        if not _first(cur, "SELECT 1 FROM cleaning_checks WHERE check_date = ?", (d(),)):
+            for area in ("Corridor", "Washroom"):
+                cur.execute("INSERT OR IGNORE INTO cleaning_checks (check_date, hostel, floor, area, done_by, done_at) VALUES (?, 'Boys', 1, ?, 'housekeeping_staff', ?)", (d(), area, ts()))
+
+        if others and not _first(cur, "SELECT 1 FROM room_change_requests"):
+            fr = _first(cur, "SELECT room_id FROM allocations WHERE student_id = ? AND status = 'Active'", (others[0],))
+            if fr:
+                cur.execute("INSERT INTO room_change_requests (student_id, from_room_id, reason) VALUES (?,?, 'Need a ground-floor room for a knee injury')", (others[0], fr))
+        conn.commit()
+    finally:
+        cur.close()
+        conn.close()
+    _seed_bugs()
