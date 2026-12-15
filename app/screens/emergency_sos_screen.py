@@ -2,15 +2,14 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 from app.services import safety_service
-from app.utils import session
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
 from app.theme import COLORS, build_panel, build_table, form_card, form_row, section_header
 
 class EmergencySOSScreen(tk.Frame):
-    def __init__(self,parent,fonts):
+    def __init__(self,parent,fonts,mode='warden'):
         super().__init__(parent,bg=COLORS['background']); self.fonts=fonts
-        role=session.get_role(); self.student=role=='Student'
+        self.student=mode=='student'
         section_header(self,'Emergency SOS','Raise an urgent alert or manage active emergency responses.',fonts)
         if self.student:
             card=form_card(self,'Send emergency alert',fonts); self.kind=tk.StringVar(value='Medical'); self.details=tk.StringVar()
@@ -27,7 +26,6 @@ class EmergencySOSScreen(tk.Frame):
             ttk.Combobox(bar,textvariable=self.status,values=('Acknowledged','Responding','Resolved'),state='readonly',width=15).pack(side='left')
             ttk.Entry(bar,textvariable=self.note,width=35).pack(side='left',padx=6)
             ttk.Button(bar,text='Update selected',style='Primary.TButton',command=self.update).pack(side='left')
-        self.refresh()
     def send(self):
         try:
             ident=safety_service.raise_sos(self.kind.get(),self.details.get()); self.details.set(''); messagebox.showinfo('Emergency SOS',f'Alert #{ident} sent. Contact hostel security directly if immediate help is needed.')
