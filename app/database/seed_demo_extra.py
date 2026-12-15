@@ -137,6 +137,18 @@ def seed_extra(db_path=None):
             for i, sid in enumerate(others[:4]):
                 cur.execute("INSERT INTO renewal_responses (round_id, student_id, choice) VALUES (?,?,?)", (rid, sid, "Release" if i == 3 else "Keep"))
 
+        if _first(cur, "SELECT COUNT(*) FROM lost_found") < 6:
+            found = (("Grey hoodie with a college logo", "Common room", 'Open', 0, None), ("Casio scientific calculator", "Study hall", 'Open', 1, None),
+                     ("Boat earphones, black", "Mess hall", 'Open', 2, None), ("Steel lunch box", "Corridor, floor 1", 'Open', 3, None),
+                     ("Room key with red tag", "Gate", 'Open', 5, None))
+            for desc, place, status, age, _ in found:
+                cur.execute("INSERT INTO lost_found (kind, description, location, status, handled_by, created_at) VALUES ('Found', ?,?,?, 'security_staff', ?)",
+                            (desc, place, status, ts(-age)))
+            cur.execute("INSERT INTO lost_found (kind, description, location, student_id, status, created_at) VALUES ('Lost', 'Black earbuds case', 'Study hall', ?, 'Open', ?)", (demo, ts(-1)))
+            cur.execute("INSERT INTO lost_found (kind, description, location, student_id, status, handled_by, created_at) VALUES ('Lost', 'Notebook, green cover', 'Library', ?, 'Closed', 'security_staff', ?)", (demo, ts(-12)))
+            if others:
+                cur.execute("INSERT INTO lost_found (kind, description, location, student_id, status, handled_by, created_at) VALUES ('Found', 'Umbrella, blue', 'Gate', ?, 'Returned', 'security_staff', ?)", (others[0], ts(-8)))
+
         if len(others) > 4 and not _first(cur, "SELECT 1 FROM checkouts"):
             cur.execute("INSERT INTO checkouts (student_id, vacate_on, reason, dues_cleared_by, dues_cleared_at) VALUES (?,?, 'Course finished, moving out', 'accountant', ?)",
                         (others[4], d(3), ts(-1)))
