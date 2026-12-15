@@ -53,6 +53,7 @@ from app.screens.sick_room_screen import SickRoomScreen
 from app.screens.parcels_screen import ParcelsScreen
 from app.screens.renewals_screen import RenewalsScreen
 from app.screens.checkouts_screen import CheckoutsScreen
+from app.screens.id_verify_screen import IdVerifyScreen
 from app.screens.parent_home_screen import ParentHomeScreen
 from app.screens.parent_fees_screen import ParentFeesScreen
 from app.screens.parent_activity_screen import ParentActivityScreen
@@ -116,6 +117,7 @@ _NAV_ITEMS = [
     ("Parcels", "Parcels", "key"),
     ("Renewals", "Room Renewals", "door"),
     ("Checkouts", "Checkouts", "door"),
+    ("IDCheck", "ID Verify", "user"),
     ("ParentHome", "My Child", "user"),
     ("ParentFees", "Fee Statement", "key"),
     ("ParentActivity", "Activity", "clipboard"),
@@ -173,7 +175,7 @@ ROLE_SCREENS = {
     "Staff": ["Dashboard", "Parcels", "DeskRequests", "Expected", "Notices", "Workers"] + _COMMON,
     "Mess Staff": ["Duty", "ShiftLog", "Mess", "MessStock"] + _COMMON,
     "Maintenance Staff": ["Duty", "ShiftLog", "WorkOrders", "Parts"] + _COMMON,
-    "Security Staff": ["Duty", "ShiftLog", "Gate", "PassCheck", "Visitors", "LostFound", "Patrol", "Incidents", "GateSOS"] + _COMMON,
+    "Security Staff": ["Duty", "ShiftLog", "Gate", "PassCheck", "IDCheck", "Visitors", "LostFound", "Patrol", "Incidents", "GateSOS"] + _COMMON,
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning", "Laundry", "Supplies"] + _COMMON,
     "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Outings", "Checkouts", "Discipline", "Inspections", "Welfare", "RoommateConcerns", "SickRoom", "Medicines", "Certificates", "Events", "Calendar", "EmergencySOS", "WardenMessages"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "RoomChanges", "Renewals", "Reports", "Contacts"] + _COMMON,
@@ -290,7 +292,7 @@ class MainWindow(tk.Tk):
     def _enter_user_ui(self, user: dict):
         self._update_account_info(user)
         self.search_box.pack_forget()
-        if "Students" in _allowed_screens(user["role"]):
+        if "Students" in _allowed_screens(user["role"]) or user["role"] in session.WARDEN_ROLES:
             self.search_box.pack(side="left", padx=(24, 0))
         allowed = _allowed_screens(user["role"])
         for item in self._nav_items.values():
@@ -493,13 +495,13 @@ class MainWindow(tk.Tk):
         if event is not None and event.keysym in ("Escape", "Down", "Return"):
             return
         user = getattr(self, "_user", None)
-        if not user or "Students" not in _allowed_screens(user["role"]):
+        if not user or not ("Students" in _allowed_screens(user["role"]) or user["role"] in session.WARDEN_ROLES):
             return
         try:
             self._search_hits = search_service.search(self.search_var.get())
         except Exception:
             self._search_hits = []
-        self._search_hits = [h for h in self._search_hits if h["screen"] in _allowed_screens(user["role"])]
+        self._search_hits = [h for h in self._search_hits if h["screen"] in _allowed_screens(user["role"]) or h.get("student_id")]
         if not self._search_hits:
             self._hide_search()
             return
@@ -640,6 +642,7 @@ class MainWindow(tk.Tk):
         self.screens["Parcels"] = ParcelsScreen(self.content, self.fonts)
         self.screens["Renewals"] = RenewalsScreen(self.content, self.fonts)
         self.screens["Checkouts"] = CheckoutsScreen(self.content, self.fonts)
+        self.screens["IDCheck"] = IdVerifyScreen(self.content, self.fonts)
         self.screens["ParentHome"] = ParentHomeScreen(self.content, self.fonts)
         self.screens["ParentFees"] = ParentFeesScreen(self.content, self.fonts)
         self.screens["ParentActivity"] = ParentActivityScreen(self.content, self.fonts)
