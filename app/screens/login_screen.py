@@ -20,13 +20,19 @@ _PANEL_TEXT = {
     "Super Admin": ("Super Admin login", "Full control: settings, quality tools, audit and all accounts."),
 }
 
-_TEST_ACCOUNTS = {
-    "Student": ("student", "student123", "Demo Student (Mayank Joshi)"),
-    "Parent": ("parent", "parent123", "Demo Parent of Mayank Joshi"),
-    "Staff": ("hostel_staff", "staff123", "Demo Staff (also: warden / warden123)"),
-    "Admin": ("hostel_admin", "admin123", "Demo Administrator"),
-    "Super Admin": ("superadmin", "admin123", "Demo Super Admin (also: admin / admin123)"),
-}
+_QUICK_LOGINS = (
+    ("Student", "student", "student123", "Student"),
+    ("Parent", "parent", "parent123", "Parent"),
+    ("Warden", "warden", "warden123", "Staff"),
+    ("Staff", "hostel_staff", "staff123", "Staff"),
+    ("Security", "security_staff", "security123", "Staff"),
+    ("Mess", "mess_staff", "mess123", "Staff"),
+    ("Maintenance", "maintenance_staff", "maint123", "Staff"),
+    ("Housekeeping", "housekeeping_staff", "house123", "Staff"),
+    ("Accountant", "accountant", "account123", "Staff"),
+    ("Admin", "hostel_admin", "admin123", "Admin"),
+    ("Super Admin", "superadmin", "admin123", "Super Admin"),
+)
 
 
 class LoginScreen(tk.Toplevel):
@@ -40,7 +46,7 @@ class LoginScreen(tk.Toplevel):
         self.resizable(False, False)
         self.protocol("WM_DELETE_WINDOW", self.on_close_request)
 
-        width, height = 820, 560
+        width, height = 860, 700
         self.update_idletasks()
         x = (self.winfo_screenwidth() - width) // 2
         y = (self.winfo_screenheight() - height) // 2
@@ -78,17 +84,16 @@ class LoginScreen(tk.Toplevel):
                                          font=fonts["subheader"], wraplength=380, justify="left")
         self.subtitle_label.pack(anchor="w", pady=(2, 10))
 
-        # Test account quick-fill banner
-        self.demo_frame = tk.Frame(wrapper, bg=COLORS["accent_soft"], padx=10, pady=6,
-                                   highlightthickness=1, highlightbackground=COLORS["accent"])
-        self.demo_frame.pack(fill="x", pady=(0, 12))
-
-        self.demo_lbl = tk.Label(self.demo_frame, text="", bg=COLORS["accent_soft"], fg=COLORS["accent"],
-                                 font=fonts["label"], justify="left")
-        self.demo_lbl.pack(side="left", fill="x", expand=True)
-
-        demo_btn = ttk.Button(self.demo_frame, text="⚡ Quick Fill", command=self._quick_fill)
-        demo_btn.pack(side="right")
+        quick = tk.Frame(wrapper, bg=COLORS["accent_soft"], padx=10, pady=8,
+                         highlightthickness=1, highlightbackground=COLORS["accent"])
+        quick.pack(fill="x", pady=(0, 12))
+        tk.Label(quick, text="Demo accounts: one-click login", bg=COLORS["accent_soft"], fg=COLORS["accent"],
+                 font=fonts["label"]).grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 6))
+        for i, (label, user, pwd, panel) in enumerate(_QUICK_LOGINS):
+            ttk.Button(quick, text=label, command=lambda u=user, w=pwd, n=panel: self.quick_login(u, w, n)
+                       ).grid(row=1 + i // 4, column=i % 4, sticky="ew", padx=2, pady=2)
+        for col in range(4):
+            quick.columnconfigure(col, weight=1)
 
         self.username_var = tk.StringVar()
         self.password_var = tk.StringVar()
@@ -123,22 +128,17 @@ class LoginScreen(tk.Toplevel):
         self.grab_set()
         username_entry.focus_set()
 
-    def _quick_fill(self):
-        acc = _TEST_ACCOUNTS.get(self.panel)
-        if acc:
-            self.username_var.set(acc[0])
-            self.password_var.set(acc[1])
-            self.error_label.configure(text="")
+    def quick_login(self, username, password, panel):
+        self.panel = panel
+        self.username_var.set(username)
+        self.password_var.set(password)
+        self.on_login()
 
     def select_panel(self, name: str):
         self.panel = name
         title, subtitle = _PANEL_TEXT[name]
         self.title_label.configure(text=title)
         self.subtitle_label.configure(text=subtitle)
-
-        acc = _TEST_ACCOUNTS.get(name)
-        if acc:
-            self.demo_lbl.configure(text=f"Test Account:  {acc[0]}  /  {acc[1]}  ({acc[2]})")
 
         for tab_name, tab in self._tab_labels.items():
             active = tab_name == name
