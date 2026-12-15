@@ -3,7 +3,8 @@ import tkinter as tk
 from datetime import date, datetime
 from tkinter import messagebox, ttk
 
-from app.services import fine_service, home_service
+from app.services import fine_service, home_service, id_card_service, lostfound_service
+from app.screens.id_card_widget import build_id_card
 from app.utils import session
 from app.theme import COLORS, Card, ScrollFrame, _round_rect, chip, kpi_row, make_clickable, show_detail_dialog
 
@@ -81,6 +82,26 @@ class StudentHomeScreen(tk.Frame):
             ("Fines due", fine_service.format_rupees(due), "clipboard", COLORS["orange"], COLORS["orange_soft"],
              lambda: self._navigate("MyFines")),
         ], self.fonts).pack(fill="x", pady=(0, 6))
+
+        row = tk.Frame(inner, bg=COLORS["background"])
+        row.pack(fill="x", padx=6, pady=(0, 10))
+        row.columnconfigure(0, weight=3, uniform="idrow")
+        row.columnconfigure(1, weight=2, uniform="idrow")
+        idcard = Card(row, fit=True)
+        idcard.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
+        build_id_card(idcard.body, id_card_service.my_card(), self.fonts).pack(fill="x")
+        found = lostfound_service.my_view()["found"]
+        lf = Card(row, fit=True)
+        lf.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
+        top = tk.Frame(lf.body, bg=COLORS["surface"])
+        top.pack(fill="x", pady=(0, 6))
+        tk.Label(top, text="LOST AND FOUND", bg=COLORS["surface"], fg=COLORS["text_tertiary"], font=self.fonts["small_bold"]).pack(side="left")
+        tk.Button(top, text="Open ›", command=lambda: self._navigate("MyServices"), bg=COLORS["surface"], fg=COLORS["accent"], bd=0,
+                  font=self.fonts["body_bold"], cursor="hand2").pack(side="right")
+        self._line(lf.body, f"{len(found)} found item(s) waiting at the security desk" if found else "Nothing waiting at the security desk",
+                   self.fonts["body_bold"], COLORS["text_primary"])
+        for f in found[:4]:
+            self._line(lf.body, f"• {f['description']} ({f['location']})", self.fonts["small"], wrap=260)
 
         # DAILY HOSTEL SCHEDULE & TIMINGS
         timings = data.get("timings") or {}
