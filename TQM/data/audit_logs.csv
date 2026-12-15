@@ -300,3 +300,18 @@ timestamp,user_id,role,module,action,record_id,result,description
 2026-11-04T15:51:06,system_admin,Super Admin,Auth,LoginFailed,unknown,Failure,Login attempt with a username that does not exist.
 2026-11-04T15:51:17,superadmin,Super Admin,Auth,Login,61,Success,'superadmin' logged in.
 2026-11-04T15:52:12,superadmin,Super Admin,Auth,Logout,superadmin,Success,'superadmin' logged out.
+2026-12-10T23:10:22,system_admin,Super Admin,User,Create,bootstrap,Success,"Default Super Admin account created on first run (username: admin, password: admin123 — change this)."
+2026-12-10T23:10:23,system_admin,Super Admin,Calendar,Seed,defaults,Success,Loaded 23 default 2026 holidays.
+2026-12-10T23:10:33,student,Student,Auth,Login,11,Success,'student' logged in.
+2026-12-10T23:10:38,student,Student,Auth,Logout,student,Success,'student' logged out.
+2026-12-12T20:21:07,system_admin,Super Admin,Database,Backup,hostel_20261212_202107.db,Success,Daily database backup created.
+2026-12-12T20:21:14,student,Student,Auth,Login,11,Success,'student' logged in.
+2026-12-12T20:21:24,student,Student,Auth,Logout,student,Success,'student' logged out.
+2026-12-12T20:21:29,hostel_admin,Administrator,Auth,Login,3,Success,'hostel_admin' logged in.
+2026-12-12T20:21:42,hostel_admin,Administrator,Auth,Logout,hostel_admin,Success,'hostel_admin' logged out.
+2026-12-12T20:21:54,warden,Warden,Auth,Login,5,Success,'warden' logged in.
+2026-12-12T20:22:27,warden,Warden,Auth,Logout,warden,Success,'warden' logged out.
+2026-12-12T20:22:39,system_admin,Super Admin,Security,AccessDenied,system_admin,Failure,Role 'Super Admin' tried to view the care summary.
+2026-12-12T20:22:48,system_admin,Super Admin,Auth,LoginFailed,unknown,Failure,Login attempt with a username that does not exist.
+2026-12-12T20:22:59,superadmin,Super Admin,Auth,Login,2,Success,'superadmin' logged in.
+2026-12-12T20:23:15,superadmin,Super Admin,Auth,Logout,superadmin,Success,'superadmin' logged out.
