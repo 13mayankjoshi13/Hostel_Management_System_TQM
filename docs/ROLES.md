@@ -198,3 +198,9 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Student: My SOS (own alerts). Warden: SOS Queue and Parent Messages. Security Staff: SOS Alerts. Parent: Messages to Warden. Each screen now has one owner.
 - Login: 11 one-click demo buttons (Student, Parent, Warden, Staff, Security, Mess, Maintenance, Housekeeping, Accountant, Admin, Super Admin). All use the seeded demo student and parent.
 - seed_demo_extra seeds bugs, parent-Warden messages, outings with passes, SOS, roommate concern, renewal round, checkouts, meal skips and feedback, a work order linked to a complaint, deposit, medicine issue, cleaning checks and a room-change request.
+
+## Batch 113: Digital student ID card
+- Student: ID card (QR, registration, room, block, status) on the home dashboard, plus a Lost and Found card listing items waiting at the security desk.
+- Warden, Administrator and Super Admin: top-bar search opens the student profile with the ID card; Reissue QR makes a new code and cancels the old one.
+- Security Staff: ID Verify screen checks a scanned QR or a registration number and shows VALID or NOT VALID with the card.
+- Lost and found demo data expanded (found, lost, returned and closed items).
