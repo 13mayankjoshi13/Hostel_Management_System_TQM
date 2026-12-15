@@ -193,3 +193,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Parent: start/read/send messages only for the student linked to the parent login.
 - Warden, Administrator and Super Admin: view parent conversation threads and reply. Messages are private to the linked student's conversation.
 - Security Staff: scan the QR token on an approved outing pass using a keyboard-wedge QR scanner in Pass Check; manual pass number/code verification remains available.
+
+## Batch 112: Exclusive SOS and message screens, one-click demo logins
+- Student: My SOS (own alerts). Warden: SOS Queue and Parent Messages. Security Staff: SOS Alerts. Parent: Messages to Warden. Each screen now has one owner.
+- Login: 11 one-click demo buttons (Student, Parent, Warden, Staff, Security, Mess, Maintenance, Housekeeping, Accountant, Admin, Super Admin). All use the seeded demo student and parent.
+- seed_demo_extra seeds bugs, parent-Warden messages, outings with passes, SOS, roommate concern, renewal round, checkouts, meal skips and feedback, a work order linked to a complaint, deposit, medicine issue, cleaning checks and a room-change request.
