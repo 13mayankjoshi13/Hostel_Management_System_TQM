@@ -72,6 +72,13 @@ def run():
                    "seed_test_accounts_and_data", status="Open", message_reference=str(exc))
 
     try:
+        from app.database.seed_demo_extra import seed_extra
+        seed_extra()
+    except Exception as exc:
+        log_error("Database", type(exc).__name__, "Medium",
+                   "seed_demo_extra", status="Open", message_reference=str(exc))
+
+    try:
         from app.services.emergency_service import seed_defaults, seed_university_defaults
         seed_defaults()
         seed_university_defaults()
