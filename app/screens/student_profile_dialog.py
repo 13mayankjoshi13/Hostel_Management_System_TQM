@@ -2,7 +2,8 @@
 import tkinter as tk
 from tkinter import messagebox
 
-from app.services import profile_service
+from app.services import id_card_service, profile_service
+from app.screens.id_card_widget import build_id_card
 from app.theme import COLORS, Card, ScrollFrame, chip, get_fonts_cached
 from app.utils.validation import ValidationError
 
@@ -54,6 +55,25 @@ def open_student_profile(parent, student_id: int):
     scroll = ScrollFrame(dlg, bg=COLORS["background"])
     scroll.pack(fill="both", expand=True, padx=20, pady=(0, 6))
     body = scroll.inner
+
+    card = id_card_service.card_for(student_id)
+    idbox = Card(body, fit=True)
+    idbox.pack(fill="x", pady=(0, 10))
+    holder = tk.Frame(idbox.body, bg=COLORS["surface"])
+    holder.pack(fill="x")
+
+    def show_card(c):
+        for w in holder.winfo_children():
+            w.destroy()
+        build_id_card(holder, c, fonts, 120).pack(fill="x")
+
+    def reissue():
+        if messagebox.askyesno("Reissue ID", "Make a new QR for this student? The old QR stops working.", parent=dlg):
+            show_card(id_card_service.reissue(student_id))
+
+    show_card(card)
+    tk.Button(idbox.body, text="Reissue QR", command=reissue, bg=COLORS["surface"], fg=COLORS["accent"], bd=0,
+              font=fonts["small_bold"], cursor="hand2").pack(anchor="e")
 
     def section(title, rows, empty=None):
         card = Card(body, fit=True)
