@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import attendance_service, finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, renewal_service, checkout_service, counselling_service, dean_service, roommate_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import attendance_service, finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, renewal_service, checkout_service, committee_service, counselling_service, dean_service, roommate_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -53,6 +53,7 @@ from app.screens.sick_room_screen import SickRoomScreen
 from app.screens.parcels_screen import ParcelsScreen
 from app.screens.renewals_screen import RenewalsScreen
 from app.screens.checkouts_screen import CheckoutsScreen
+from app.screens.committee_screens import MenuPollsScreen, CommitteeMeetingsScreen, MealCommentsScreen
 from app.screens.counselling_screen import CounsellingScreen
 from app.screens.dean_home_screen import DeanHomeScreen
 from app.screens.dean_escalations_screen import DeanEscalationsScreen
@@ -121,6 +122,9 @@ _NAV_ITEMS = [
     ("Renewals", "Room Renewals", "door"),
     ("Checkouts", "Checkouts", "door"),
     ("IDCheck", "ID Verify", "user"),
+    ("MenuPolls", "Menu Polls", "clipboard"),
+    ("MealComments", "Meal Comments", "chat"),
+    ("CommitteeMeetings", "Meetings", "users"),
     ("Counselling", "Counselling", "chat"),
     ("WellbeingTrends", "Wellbeing Trends", "chart"),
     ("DeanHome", "Hostel Overview", "chart"),
@@ -186,6 +190,7 @@ ROLE_SCREENS = {
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning", "Laundry", "Supplies"] + _COMMON,
     "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Outings", "Checkouts", "Discipline", "Inspections", "Welfare", "RoommateConcerns", "SickRoom", "Medicines", "Certificates", "Events", "Calendar", "EmergencySOS", "WardenMessages"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "RoomChanges", "Renewals", "Reports", "Contacts"] + _COMMON,
+    "Mess Committee": ["MenuPolls", "MealComments", "CommitteeMeetings"] + _COMMON,
     "Counsellor": ["Counselling", "WellbeingTrends"] + _COMMON,
     "Dean": ["DeanHome", "DeanEscalations"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
@@ -205,7 +210,7 @@ def _allowed_screens(role: str) -> list:
 def _home_screen(role: str) -> str:
     if role in session.SPECIALIST_ROLES:
         return "Duty"
-    return {"Student": "StudentHome", "Parent": "ParentHome", "Dean": "DeanHome", "Counsellor": "Counselling"}.get(role, "Dashboard")
+    return {"Student": "StudentHome", "Parent": "ParentHome", "Dean": "DeanHome", "Counsellor": "Counselling", "Mess Committee": "MenuPolls"}.get(role, "Dashboard")
 
 
 class NavItem(tk.Canvas):
@@ -556,6 +561,9 @@ class MainWindow(tk.Tk):
                 counts["Checkouts"] = checkout_service.open_count()
                 counts["RoommateConcerns"] = roommate_service.open_count()
                 counts["Attendance"] = attendance_service.night_summary()["unmarked"]
+            if user["role"] == "Mess Committee":
+                counts["MenuPolls"] = committee_service.open_poll_count()
+                counts["CommitteeMeetings"] = committee_service.upcoming_count()
             if user["role"] == "Counsellor":
                 counts["Counselling"] = counselling_service.open_count()
             if user["role"] == "Dean":
@@ -656,6 +664,9 @@ class MainWindow(tk.Tk):
         self.screens["Renewals"] = RenewalsScreen(self.content, self.fonts)
         self.screens["Checkouts"] = CheckoutsScreen(self.content, self.fonts)
         self.screens["IDCheck"] = IdVerifyScreen(self.content, self.fonts)
+        self.screens["MenuPolls"] = MenuPollsScreen(self.content, self.fonts)
+        self.screens["MealComments"] = MealCommentsScreen(self.content, self.fonts)
+        self.screens["CommitteeMeetings"] = CommitteeMeetingsScreen(self.content, self.fonts)
         self.screens["Counselling"] = CounsellingScreen(self.content, self.fonts, "sessions")
         self.screens["WellbeingTrends"] = CounsellingScreen(self.content, self.fonts, "trends")
         self.screens["DeanHome"] = DeanHomeScreen(self.content, self.fonts, navigate=self.show_screen)
