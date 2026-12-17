@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from app.services import care_service, student_service
+from app.services import care_service, dean_service, student_service
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
 from app.theme import (COLORS, build_panel, build_table, form_card, form_row, keep_selection, section_header,
@@ -41,6 +41,7 @@ class DisciplineScreen(tk.Frame):
         self.action_var = tk.StringVar(value=care_service.CASE_ACTIONS[0])
         ttk.Combobox(close, textvariable=self.action_var, values=care_service.CASE_ACTIONS, state="readonly", width=26).pack(side="left", padx=(0, 8))
         ttk.Button(close, text="Close Case", style="Secondary.TButton", command=self.on_close).pack(side="left")
+        ttk.Button(close, text="Escalate to Dean", style="Secondary.TButton", command=self.on_escalate).pack(side="left", padx=(8, 0))
 
     def _run(self, fn):
         try:
@@ -65,6 +66,19 @@ class DisciplineScreen(tk.Frame):
             return
         cid = self.tree.item(sel[0])["values"][0]
         self._run(lambda: care_service.close_case(cid, self.action_var.get()))
+
+    def on_escalate(self):
+        sel = self.tree.selection()
+        if not sel:
+            messagebox.showerror("No Selection", "Select a case first.")
+            return
+        v = self.tree.item(sel[0])["values"]
+
+        def go():
+            dean_service.escalate("Discipline case", f"{v[2]} case: {v[1]}",
+                                  f"{v[3]} {v[2]} case for {v[1]} (case {v[0]}), status {v[4]}.", v[0])
+            messagebox.showinfo("Discipline", "Sent to the Dean.")
+        self._run(go)
 
     def refresh(self):
         self._students = {f"{s['name']} ({s['registration_number']})": s["student_id"] for s in student_service.get_all_students()}
