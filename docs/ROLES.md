@@ -214,3 +214,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - New role Counsellor (Staff login tab, one-click demo counsellor / counsel123).
 - Counsellor: Counselling (request queue, schedule, complete with a private note, decline) and Wellbeing Trends (anonymous totals by topic, no names). No other role can read session notes.
 - Student: "Talk to the counsellor" card on My Services (request, cancel). Warden: Refer to Counsellor button on Welfare.
+
+## Batch 116: Mess Committee Member (new stakeholder)
+- New role Mess Committee (student representative; Student login tab, one-click demo mess_committee / committee123).
+- Mess Committee: Menu Polls (create, live results, close), Meal Comments (written meal feedback without names) and Meetings (schedule, minutes, cancel). No other role sees these screens.
+- Student: vote cards for open polls at the top of My Mess; one vote per poll, changeable until it closes.
