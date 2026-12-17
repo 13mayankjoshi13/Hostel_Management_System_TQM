@@ -836,6 +836,44 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS menu_polls (
+            poll_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            question TEXT NOT NULL,
+            meal TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','Closed')),
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            closed_at TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS menu_poll_options (
+            option_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            poll_id INTEGER NOT NULL REFERENCES menu_polls(poll_id),
+            label TEXT NOT NULL
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS menu_poll_votes (
+            poll_id INTEGER NOT NULL REFERENCES menu_polls(poll_id),
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            option_id INTEGER NOT NULL REFERENCES menu_poll_options(option_id),
+            PRIMARY KEY (poll_id, student_id)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS committee_meetings (
+            meeting_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            meeting_on TEXT NOT NULL,
+            agenda TEXT NOT NULL,
+            minutes TEXT,
+            status TEXT NOT NULL DEFAULT 'Scheduled' CHECK (status IN ('Scheduled','Held','Cancelled')),
+            created_by TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
