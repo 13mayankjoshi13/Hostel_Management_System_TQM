@@ -874,6 +874,21 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS audit_findings (
+            finding_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            area TEXT NOT NULL CHECK (area IN ('Finance','Stock','Records','Other')),
+            title TEXT NOT NULL,
+            details TEXT NOT NULL,
+            severity TEXT NOT NULL CHECK (severity IN ('Low','Medium','High')),
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','Closed')),
+            raised_by TEXT NOT NULL,
+            closing_note TEXT,
+            closed_at TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
