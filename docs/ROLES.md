@@ -204,3 +204,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Warden, Administrator and Super Admin: top-bar search opens the student profile with the ID card; Reissue QR makes a new code and cancels the old one.
 - Security Staff: ID Verify screen checks a scanned QR or a registration number and shows VALID or NOT VALID with the card.
 - Lost and found demo data expanded (found, lost, returned and closed items).
+
+## Batch 114: Dean / Chief Warden (new stakeholder)
+- New role Dean with its own Leadership login panel and one-click demo account (dean / dean123).
+- Dean: Hostel Overview (read-only hostel-wide figures and complaint handling per staff member) and Escalations (approve, reject or return matters with a note). No other role sees these screens.
+- Warden: Escalate to Dean button on the Discipline screen; only the Warden can raise a matter.
