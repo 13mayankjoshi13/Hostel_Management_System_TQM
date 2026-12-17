@@ -55,7 +55,8 @@ WARDEN_ROLES = ADMIN_ROLES + ("Warden",)
 STAFF_ROLES = WARDEN_ROLES + ("Staff",)
 SPECIALIST_ROLES = ("Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff")
 FINANCE_ROLES = ("Accountant",)
-ALL_ROLES = STAFF_ROLES + SPECIALIST_ROLES + FINANCE_ROLES + ("Student", "Parent")
+DEAN_ROLES = ("Dean",)
+ALL_ROLES = STAFF_ROLES + SPECIALIST_ROLES + FINANCE_ROLES + DEAN_ROLES + ("Student", "Parent")
 ROLE_CATEGORIES = {"Mess Staff": ("Food",), "Maintenance Staff": ("Maintenance", "Washroom"),
                    "Housekeeping Staff": ("Cleanliness",)}
 COMPLAINT_ROLES = STAFF_ROLES + tuple(ROLE_CATEGORIES)
