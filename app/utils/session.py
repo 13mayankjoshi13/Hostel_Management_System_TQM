@@ -58,7 +58,8 @@ FINANCE_ROLES = ("Accountant",)
 DEAN_ROLES = ("Dean",)
 COUNSELLOR_ROLES = ("Counsellor",)
 COMMITTEE_ROLES = ("Mess Committee",)
-ALL_ROLES = STAFF_ROLES + SPECIALIST_ROLES + FINANCE_ROLES + DEAN_ROLES + COUNSELLOR_ROLES + COMMITTEE_ROLES + ("Student", "Parent")
+AUDITOR_ROLES = ("Auditor",)
+ALL_ROLES = STAFF_ROLES + SPECIALIST_ROLES + FINANCE_ROLES + DEAN_ROLES + COUNSELLOR_ROLES + COMMITTEE_ROLES + AUDITOR_ROLES + ("Student", "Parent")
 ROLE_CATEGORIES = {"Mess Staff": ("Food",), "Maintenance Staff": ("Maintenance", "Washroom"),
                    "Housekeeping Staff": ("Cleanliness",)}
 COMPLAINT_ROLES = STAFF_ROLES + tuple(ROLE_CATEGORIES)
