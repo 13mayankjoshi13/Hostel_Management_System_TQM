@@ -96,6 +96,18 @@ def seed_extra(db_path=None):
                 cur.execute("INSERT INTO parent_messages (student_id, sender_role, sender_name, body, created_at) VALUES (?,?,?,?,?)",
                             (demo, role, who, body, ts(days)))
 
+        if not _first(cur, "SELECT 1 FROM counselling_sessions"):
+            for who, days, topic, msg, src, status, when, note in (
+                (demo, -1, "Studies", "Finding it hard to keep up with the semester workload.", "Student", "Requested", None, None),
+                (others[0], -6, "Homesickness", "Feeling low since joining the hostel.", "Student", "Completed", ts(-4), "Discussed routine and peer support; follow up in a month."),
+                (others[1], -3, "Other", "Warden noticed the student skipping meals and staying in the room.", "Warden", "Scheduled", ts(2), None),
+                (others[2], -9, "Stress or anxiety", "Exam stress.", "Student", "Completed", ts(-7), "Shared study-planning and breathing techniques."),
+                (others[3], -5, "Roommate or social", "Disagreements with a roommate.", "Student", "Completed", ts(-3), "Agreed a shared timetable; Warden informed only that a session happened."),
+            ):
+                cur.execute("INSERT INTO counselling_sessions (student_id, topic, message, source, status, scheduled_at, session_note, handled_by, created_at) "
+                            "VALUES (?,?,?,?,?,?,?,?,?)",
+                            (who, topic, msg, src, status, when[:16] if when else None, note, "counsellor" if status != "Requested" else None, ts(days)))
+
         if not _first(cur, "SELECT 1 FROM escalations"):
             for days, kind, title, details, status, note in (
                 (-4, "Fine waiver", "Waive late-return fine", "Student returned 40 minutes late due to a bus breakdown; the Warden recommends waiving the fine.", "Approved", "Approved. Keep the bus delay proof on file."),
