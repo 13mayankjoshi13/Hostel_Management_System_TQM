@@ -3,7 +3,7 @@ import tkinter as tk
 from datetime import date
 from tkinter import ttk, messagebox
 
-from app.services import mess_service
+from app.services import committee_service, mess_service
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
 from app.theme import COLORS, Card, section_header
@@ -26,6 +26,7 @@ class MyMessScreen(tk.Frame):
         queue = mess_service.my_queue_status(today)
         waiting = mess_service.queue_counts(today)
         self._skip_card()
+        self._poll_cards()
         for meal, items in menu.items():
             card = Card(self.body, fit=True)
             card.pack(fill="x", pady=(0, 10))
@@ -64,6 +65,20 @@ class MyMessScreen(tk.Frame):
             ttk.Entry(row, textvariable=comment, width=36).pack(side="left", padx=(0, 10))
             ttk.Button(row, text="Update rating" if meal in mine else "Submit rating", style="Primary.TButton",
                        command=lambda m=meal, r=rating, c=comment: self._submit(m, r, c)).pack(side="left")
+
+    def _poll_cards(self):
+        for p in committee_service.open_polls_for_student():
+            card = Card(self.body, fit=True)
+            card.pack(fill="x", pady=(0, 10))
+            tk.Label(card.body, text=f"Vote: {p['question']} ({p['meal']})", bg=COLORS["surface"], fg=COLORS["text_primary"],
+                     font=self.fonts["section_title"]).pack(anchor="w")
+            row = tk.Frame(card.body, bg=COLORS["surface"])
+            row.pack(fill="x", pady=(6, 0))
+            for o in p["options"]:
+                mine = o["option_id"] == p["my_option"]
+                ttk.Button(row, text=("✓ " if mine else "") + o["label"], style="Primary.TButton" if mine else "Secondary.TButton",
+                           command=lambda pid=p["poll_id"], oid=o["option_id"]: self._queue(lambda m: committee_service.vote(pid, oid), None)
+                           ).pack(side="left", padx=(0, 8))
 
     def _skip_card(self):
         card = Card(self.body, fit=True)
