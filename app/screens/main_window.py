@@ -8,7 +8,7 @@ from datetime import datetime
 
 from app.config import APP_NAME
 from app.theme import COLORS, ScrollFrame, apply_theme, draw_icon, icon_tile, initials, _round_rect
-from app.services import attendance_service, finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, renewal_service, checkout_service, roommate_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
+from app.services import attendance_service, finance_service, care_service, health_service, frontdesk_service, stock_service, workshop_service, patrol_service, roomchange_service, outing_service, renewal_service, checkout_service, dean_service, roommate_service, lostfound_service, laundry_service, complaint_service, auth_service, settings_service, search_service, notice_service, leave_service
 from app import theme
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error, report_tk_callback_exception
@@ -53,6 +53,8 @@ from app.screens.sick_room_screen import SickRoomScreen
 from app.screens.parcels_screen import ParcelsScreen
 from app.screens.renewals_screen import RenewalsScreen
 from app.screens.checkouts_screen import CheckoutsScreen
+from app.screens.dean_home_screen import DeanHomeScreen
+from app.screens.dean_escalations_screen import DeanEscalationsScreen
 from app.screens.id_verify_screen import IdVerifyScreen
 from app.screens.parent_home_screen import ParentHomeScreen
 from app.screens.parent_fees_screen import ParentFeesScreen
@@ -118,6 +120,8 @@ _NAV_ITEMS = [
     ("Renewals", "Room Renewals", "door"),
     ("Checkouts", "Checkouts", "door"),
     ("IDCheck", "ID Verify", "user"),
+    ("DeanHome", "Hostel Overview", "chart"),
+    ("DeanEscalations", "Escalations", "clipboard"),
     ("ParentHome", "My Child", "user"),
     ("ParentFees", "Fee Statement", "key"),
     ("ParentActivity", "Activity", "clipboard"),
@@ -179,6 +183,7 @@ ROLE_SCREENS = {
     "Housekeeping Staff": ["Duty", "ShiftLog", "Cleaning", "Laundry", "Supplies"] + _COMMON,
     "Warden": ["Dashboard", "HostelMap", "Complaints", "Leaves", "Attendance", "Outings", "Checkouts", "Discipline", "Inspections", "Welfare", "RoommateConcerns", "SickRoom", "Medicines", "Certificates", "Events", "Calendar", "EmergencySOS", "WardenMessages"] + _COMMON,
     "Administrator": ["Dashboard", "Students", "Rooms", "Allocation", "RoomChanges", "Renewals", "Reports", "Contacts"] + _COMMON,
+    "Dean": ["DeanHome", "DeanEscalations"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
     "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
 }
@@ -196,7 +201,7 @@ def _allowed_screens(role: str) -> list:
 def _home_screen(role: str) -> str:
     if role in session.SPECIALIST_ROLES:
         return "Duty"
-    return "StudentHome" if role == "Student" else "ParentHome" if role == "Parent" else "Dashboard"
+    return {"Student": "StudentHome", "Parent": "ParentHome", "Dean": "DeanHome"}.get(role, "Dashboard")
 
 
 class NavItem(tk.Canvas):
@@ -547,6 +552,8 @@ class MainWindow(tk.Tk):
                 counts["Checkouts"] = checkout_service.open_count()
                 counts["RoommateConcerns"] = roommate_service.open_count()
                 counts["Attendance"] = attendance_service.night_summary()["unmarked"]
+            if user["role"] == "Dean":
+                counts["DeanEscalations"] = dean_service.open_count()
             if user["role"] == "Security Staff":
                 counts["PassCheck"] = outing_service.security_summary()["out_now"]
             if user["role"] == "Administrator":
@@ -643,6 +650,8 @@ class MainWindow(tk.Tk):
         self.screens["Renewals"] = RenewalsScreen(self.content, self.fonts)
         self.screens["Checkouts"] = CheckoutsScreen(self.content, self.fonts)
         self.screens["IDCheck"] = IdVerifyScreen(self.content, self.fonts)
+        self.screens["DeanHome"] = DeanHomeScreen(self.content, self.fonts, navigate=self.show_screen)
+        self.screens["DeanEscalations"] = DeanEscalationsScreen(self.content, self.fonts)
         self.screens["ParentHome"] = ParentHomeScreen(self.content, self.fonts)
         self.screens["ParentFees"] = ParentFeesScreen(self.content, self.fonts)
         self.screens["ParentActivity"] = ParentActivityScreen(self.content, self.fonts)
