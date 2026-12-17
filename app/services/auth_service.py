@@ -117,7 +117,7 @@ MAX_PARENT_ACCOUNTS = 2
 LOGIN_PANELS = {
     "Student": ("Student",),
     "Parent": ("Parent",),
-    "Staff": ("Warden", "Staff", "Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Accountant"),
+    "Staff": ("Warden", "Staff", "Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Accountant", "Counsellor"),
     "Leadership": ("Dean",),
     "Admin": ("Administrator",),
     "Super Admin": ("Super Admin",),
