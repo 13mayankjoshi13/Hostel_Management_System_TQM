@@ -32,6 +32,7 @@ _QUICK_LOGINS = (
     ("Housekeeping", "housekeeping_staff", "house123", "Staff"),
     ("Accountant", "accountant", "account123", "Staff"),
     ("Dean", "dean", "dean123", "Leadership"),
+    ("Counsellor", "counsellor", "counsel123", "Staff"),
     ("Admin", "hostel_admin", "admin123", "Admin"),
     ("Super Admin", "superadmin", "admin123", "Super Admin"),
 )
