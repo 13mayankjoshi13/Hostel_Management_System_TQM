@@ -219,3 +219,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - New role Mess Committee (student representative; Student login tab, one-click demo mess_committee / committee123).
 - Mess Committee: Menu Polls (create, live results, close), Meal Comments (written meal feedback without names) and Meetings (schedule, minutes, cancel). No other role sees these screens.
 - Student: vote cards for open polls at the top of My Mess; one vote per poll, changeable until it closes.
+
+## Batch 117: Auditor / Internal Compliance (new stakeholder)
+- New role Auditor (Leadership login tab, one-click demo auditor / audit123).
+- Auditor: Compliance Checks (read-only exception checks on fees, fines, deposits, stock and records, with "Raise Finding From Selected") and Audit Findings (register: raise, close with a note). The Auditor changes no financial, stock or student data.
+- The audit-log viewer stays with Super Admin.
