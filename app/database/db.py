@@ -804,6 +804,22 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS escalations (
+            escalation_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL,
+            title TEXT NOT NULL,
+            details TEXT NOT NULL,
+            case_id INTEGER,
+            raised_by TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','Approved','Rejected','Returned')),
+            decision_note TEXT,
+            decided_by TEXT,
+            decided_at TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
