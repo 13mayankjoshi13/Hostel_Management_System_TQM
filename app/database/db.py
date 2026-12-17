@@ -820,6 +820,22 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS counselling_sessions (
+            session_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL REFERENCES students(student_id),
+            topic TEXT NOT NULL,
+            message TEXT NOT NULL,
+            source TEXT NOT NULL CHECK (source IN ('Student','Warden')),
+            status TEXT NOT NULL DEFAULT 'Requested' CHECK (status IN ('Requested','Scheduled','Completed','Declined','Cancelled')),
+            scheduled_at TEXT,
+            session_note TEXT,
+            handled_by TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            completed_at TEXT
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
