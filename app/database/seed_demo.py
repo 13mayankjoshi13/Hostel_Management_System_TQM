@@ -267,6 +267,7 @@ def seed_test_accounts_and_data(db_path: str = None) -> dict:
             ("housekeeping_staff", "house123", "Housekeeping Staff", None),
             ("accountant", "account123", "Accountant", None),
             ("dean", "dean123", "Dean", None),
+            ("auditor", "audit123", "Auditor", None),
             ("counsellor", "counsel123", "Counsellor", None),
             ("mess_committee", "committee123", "Mess Committee", None),
             ("student", "student123", "Student", demo_student_id),
