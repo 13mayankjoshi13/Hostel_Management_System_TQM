@@ -209,3 +209,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - New role Dean with its own Leadership login panel and one-click demo account (dean / dean123).
 - Dean: Hostel Overview (read-only hostel-wide figures and complaint handling per staff member) and Escalations (approve, reject or return matters with a note). No other role sees these screens.
 - Warden: Escalate to Dean button on the Discipline screen; only the Warden can raise a matter.
+
+## Batch 115: Counsellor (new stakeholder)
+- New role Counsellor (Staff login tab, one-click demo counsellor / counsel123).
+- Counsellor: Counselling (request queue, schedule, complete with a private note, decline) and Wellbeing Trends (anonymous totals by topic, no names). No other role can read session notes.
+- Student: "Talk to the counsellor" card on My Services (request, cancel). Warden: Refer to Counsellor button on Welfare.
