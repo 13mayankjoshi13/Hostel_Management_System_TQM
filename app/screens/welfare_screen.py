@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 
-from app.services import care_service, student_service
+from app.services import care_service, counselling_service, student_service
 from app.utils.validation import ValidationError
 from app.utils.exception_handler import handle_unexpected_error
 from app.theme import (COLORS, build_panel, build_table, form_card, form_row, keep_selection, section_header,
@@ -24,6 +24,7 @@ class WelfareScreen(tk.Frame):
         form_row(card, fonts, 1, "Note", self.note)
         form_row(card, fonts, 2, "Follow up on (YYYY-MM-DD)", ttk.Entry(card, textvariable=self.follow_var))
         ttk.Button(card, text="Save Note", style="Primary.TButton", command=self.on_add).grid(row=3, column=1, sticky="w", pady=(10, 0))
+        ttk.Button(card, text="Refer to Counsellor", style="Secondary.TButton", command=self.on_refer).grid(row=4, column=1, sticky="w", pady=(6, 0))
         panel = build_panel(right, "Notes", fonts)
         bar = tk.Frame(panel, bg=COLORS["surface"])
         bar.pack(fill="x", pady=(0, 8))
@@ -50,6 +51,13 @@ class WelfareScreen(tk.Frame):
             care_service.add_note(self._students.get(self.student_var.get()), self.note.get("1.0", "end"), self.follow_var.get())
             self.note.delete("1.0", "end")
             self.follow_var.set("")
+        self._run(go)
+
+    def on_refer(self):
+        def go():
+            counselling_service.refer(self._students.get(self.student_var.get()), self.note.get("1.0", "end"))
+            self.note.delete("1.0", "end")
+            messagebox.showinfo("Welfare", "Referred. Only the counsellor sees the session itself.")
         self._run(go)
 
     def on_done(self):
