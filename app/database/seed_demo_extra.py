@@ -96,6 +96,30 @@ def seed_extra(db_path=None):
                 cur.execute("INSERT INTO parent_messages (student_id, sender_role, sender_name, body, created_at) VALUES (?,?,?,?,?)",
                             (demo, role, who, body, ts(days)))
 
+        if not _first(cur, "SELECT 1 FROM menu_polls"):
+            for q, meal, status, opts, days in (
+                ("Which dish should replace Sunday dinner?", "Dinner", "Open", ("Paneer butter masala", "Veg biryani", "Chole bhature"), -1),
+                ("Better Sunday breakfast?", "Breakfast", "Closed", ("Poha", "Aloo paratha"), -8),
+            ):
+                cur.execute("INSERT INTO menu_polls (question, meal, status, created_by, created_at) VALUES (?,?,?,?,?)",
+                            (q, meal, status, "mess_committee", ts(days)))
+                pid = cur.lastrowid
+                oids = []
+                for o in opts:
+                    cur.execute("INSERT INTO menu_poll_options (poll_id, label) VALUES (?,?)", (pid, o))
+                    oids.append(cur.lastrowid)
+                for i, sid_ in enumerate(others):
+                    cur.execute("INSERT OR IGNORE INTO menu_poll_votes (poll_id, student_id, option_id) VALUES (?,?,?)", (pid, sid_, oids[i % len(oids)]))
+            cur.execute("INSERT INTO committee_meetings (meeting_on, agenda, minutes, status, created_by) VALUES (?,?,?,?,?)",
+                        (d(-10), "Review last month's feedback", "Agreed to ask the mess for fresher vegetables and less oil. Poll on Sunday dishes to follow.", "Held", "mess_committee"))
+            cur.execute("INSERT INTO committee_meetings (meeting_on, agenda, status, created_by) VALUES (?,?,?,?)",
+                        (d(5), "Discuss Sunday menu poll results and festival special meal", "Scheduled", "mess_committee"))
+            for days, meal, rating, text in ((-1, "Dinner", 2, "Dal was watery and rotis were cold."), (-2, "Lunch", 4, "Rajma was good this week."),
+                                             (-3, "Breakfast", 1, "Breakfast ran out before 8:30."), (-2, "Snacks", 3, "Tea was fine but samosas were oily.")):
+                for sid_ in others[:1]:
+                    cur.execute("INSERT OR IGNORE INTO meal_feedback (student_id, menu_date, meal, rating, comment) VALUES (?,?,?,?,?)",
+                                (sid_, d(days), meal, rating, text))
+
         if not _first(cur, "SELECT 1 FROM counselling_sessions"):
             for who, days, topic, msg, src, status, when, note in (
                 (demo, -1, "Studies", "Finding it hard to keep up with the semester workload.", "Student", "Requested", None, None),
