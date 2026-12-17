@@ -96,6 +96,16 @@ def seed_extra(db_path=None):
                 cur.execute("INSERT INTO parent_messages (student_id, sender_role, sender_name, body, created_at) VALUES (?,?,?,?,?)",
                             (demo, role, who, body, ts(days)))
 
+        if not _first(cur, "SELECT 1 FROM escalations"):
+            for days, kind, title, details, status, note in (
+                (-4, "Fine waiver", "Waive late-return fine", "Student returned 40 minutes late due to a bus breakdown; the Warden recommends waiving the fine.", "Approved", "Approved. Keep the bus delay proof on file."),
+                (-2, "Policy exception", "Extra visitor hours for exam week", "Parents of final-year students request visits until 8 pm during exams.", "Open", None),
+                (-1, "Discipline case", "Repeated quiet-hours violation", "Third quiet-hours complaint against the same room in a month.", "Open", None),
+            ):
+                cur.execute("INSERT INTO escalations (kind, title, details, raised_by, status, decision_note, decided_by, decided_at, created_at) "
+                            "VALUES (?,?,?,?,?,?,?,?,?)",
+                            (kind, title, details, "warden", status, note, "dean" if note else None, ts(days + 1) if note else None, ts(days)))
+
         if not _first(cur, "SELECT 1 FROM outings WHERE student_id = ?", (demo,)):
             g = cur.execute("SELECT name, phone FROM guardians WHERE student_id = ?", (demo,)).fetchone()
             gname, gphone = (g["name"], g["phone"]) if g else ("Demo Parent", "9876500000")
