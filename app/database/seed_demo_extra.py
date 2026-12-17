@@ -96,6 +96,16 @@ def seed_extra(db_path=None):
                 cur.execute("INSERT INTO parent_messages (student_id, sender_role, sender_name, body, created_at) VALUES (?,?,?,?,?)",
                             (demo, role, who, body, ts(days)))
 
+        if not _first(cur, "SELECT 1 FROM audit_findings"):
+            for area, title, details, sev, status, note, days in (
+                ("Finance", "Fee marked paid without receipt", "Fee 14 (Hostel fee) is marked paid with no receipt number.", "High", "Open", None, -3),
+                ("Stock", "Mess stock received without cost", "Rice received on the 5th has no cost recorded.", "Medium", "Open", None, -5),
+                ("Finance", "Late fines not followed up", "Three fines unpaid for over 30 days.", "Medium", "Closed", "Accountant sent reminders; two paid, one waived by the Dean.", -12),
+                ("Records", "Missing contact numbers", "Two residents have no contact number on file.", "Low", "Closed", "Numbers updated by the Warden.", -15),
+            ):
+                cur.execute("INSERT INTO audit_findings (area, title, details, severity, status, raised_by, closing_note, closed_at, created_at) "
+                            "VALUES (?,?,?,?,?,?,?,?,?)", (area, title, details, sev, status, "auditor", note, ts(days + 2) if note else None, ts(days)))
+
         if not _first(cur, "SELECT 1 FROM menu_polls"):
             for q, meal, status, opts, days in (
                 ("Which dish should replace Sunday dinner?", "Dinner", "Open", ("Paneer butter masala", "Veg biryani", "Chole bhature"), -1),
