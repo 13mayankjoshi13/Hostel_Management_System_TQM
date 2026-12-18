@@ -991,4 +991,6 @@ def _create_schema(conn: sqlite3.Connection) -> None:
         except sqlite3.Error:
             pass
 
+    cur.execute("UPDATE users SET role = 'Head Warden' WHERE role = 'Dean'")
+
     conn.commit()
