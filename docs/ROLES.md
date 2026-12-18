@@ -224,3 +224,8 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - New role Auditor (Leadership login tab, one-click demo auditor / audit123).
 - Auditor: Compliance Checks (read-only exception checks on fees, fines, deposits, stock and records, with "Raise Finding From Selected") and Audit Findings (register: raise, close with a note). The Auditor changes no financial, stock or student data.
 - The audit-log viewer stays with Super Admin.
+
+## Batch 118: Alumni / Visiting Guest (new external stakeholder)
+- New role Alumni with its own Guest login tab and one-click demo account (alumni / alumni123).
+- Alumni: Alumni Profile (name, batch year, organisation, phone) and My Stays (request a guest room for 1 to 7 nights, up to 4 guests; cancel while Requested or Approved). Alumni see no resident data.
+- Warden: Guest Stays (approve with a free guest room, decline with a reason, check in on the arrival date, check out). Rooms G1 to G3 are seeded; overlapping bookings are refused.
