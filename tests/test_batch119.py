@@ -59,7 +59,7 @@ class TestInspector(unittest.TestCase):
         from datetime import date
         from app.services import inspector_service as s
         from app.utils.validation import ValidationError
-        for role in ("Administrator", "Super Admin", "Staff", "Dean", "Auditor", "Alumni", "Student", "Parent"):
+        for role in ("Administrator", "Super Admin", "Staff", "Head Warden", "Auditor", "Alumni", "Student", "Parent"):
             self._as(role, self.sid if role in ("Student", "Parent") else None)
             for fn in (s.list_visits, s.followups, s.awaiting_verification_count, s.list_actions, s.warden_open_count):
                 with self.assertRaises(ValidationError):
