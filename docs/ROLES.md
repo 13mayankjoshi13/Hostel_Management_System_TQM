@@ -229,3 +229,9 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - New role Alumni with its own Guest login tab and one-click demo account (alumni / alumni123).
 - Alumni: Alumni Profile (name, batch year, organisation, phone) and My Stays (request a guest room for 1 to 7 nights, up to 4 guests; cancel while Requested or Approved). Alumni see no resident data.
 - Warden: Guest Stays (approve with a free guest room, decline with a reason, check in on the arrival date, check out). Rooms G1 to G3 are seeded; overlapping bookings are refused.
+
+## Batch 119: Inspector (Fire, Health, University) (new external stakeholder)
+- New role Inspector in the External login tab (renamed from Guest login text), one-click demo inspector / inspect123.
+- Inspector: Inspection Visits (record a Fire, Health or University checklist; 0 fails = Pass, 1 to 2 = Conditional, 3 or more = Fail; every failed item needs a remark) and Follow-ups (verify or reopen what the Warden marked done).
+- Warden: Corrective Actions (each failed item becomes an action due in 14 days; the Warden marks it done with a note). Only the Warden sees this screen.
+- This completes the six new stakeholder roles of batches 114 to 119.
