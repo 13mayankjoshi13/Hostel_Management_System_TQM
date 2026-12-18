@@ -1,4 +1,4 @@
-"""Dean: decide on matters escalated by the Warden."""
+"""Head Warden: decide on matters escalated by the Warden."""
 import tkinter as tk
 from tkinter import ttk, messagebox
 
