@@ -235,3 +235,7 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 - Inspector: Inspection Visits (record a Fire, Health or University checklist; 0 fails = Pass, 1 to 2 = Conditional, 3 or more = Fail; every failed item needs a remark) and Follow-ups (verify or reopen what the Warden marked done).
 - Warden: Corrective Actions (each failed item becomes an action due in 14 days; the Warden marks it done with a note). Only the Warden sees this screen.
 - This completes the six new stakeholder roles of batches 114 to 119.
+
+## Rename: Dean is now Head Warden
+- The Batch 114 role "Dean" is called "Head Warden" everywhere users see it. Existing accounts with the old role are moved to Head Warden when the database opens.
+- Demo login is now head_warden / headwarden123 (an older database keeps its existing dean account and password, now with the Head Warden role).
