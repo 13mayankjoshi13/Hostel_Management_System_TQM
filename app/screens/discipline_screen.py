@@ -41,7 +41,7 @@ class DisciplineScreen(tk.Frame):
         self.action_var = tk.StringVar(value=care_service.CASE_ACTIONS[0])
         ttk.Combobox(close, textvariable=self.action_var, values=care_service.CASE_ACTIONS, state="readonly", width=26).pack(side="left", padx=(0, 8))
         ttk.Button(close, text="Close Case", style="Secondary.TButton", command=self.on_close).pack(side="left")
-        ttk.Button(close, text="Escalate to Dean", style="Secondary.TButton", command=self.on_escalate).pack(side="left", padx=(8, 0))
+        ttk.Button(close, text="Escalate to Head Warden", style="Secondary.TButton", command=self.on_escalate).pack(side="left", padx=(8, 0))
 
     def _run(self, fn):
         try:
@@ -77,7 +77,7 @@ class DisciplineScreen(tk.Frame):
         def go():
             dean_service.escalate("Discipline case", f"{v[2]} case: {v[1]}",
                                   f"{v[3]} {v[2]} case for {v[1]} (case {v[0]}), status {v[4]}.", v[0])
-            messagebox.showinfo("Discipline", "Sent to the Dean.")
+            messagebox.showinfo("Discipline", "Sent to the Head Warden.")
         self._run(go)
 
     def refresh(self):
