@@ -3,6 +3,7 @@ import sqlite3
 from datetime import date, datetime, timedelta
 
 from app.database import db as db_module
+from app.services import inspector_service
 
 
 def _first(cur, sql, params=()):
@@ -10,6 +11,7 @@ def _first(cur, sql, params=()):
     return rows[0][0] if rows else None
 
 
+INSPECTION_ITEMS = inspector_service.CHECKLISTS
 ROOMMATES = ("Harshit Joshi", "Karan Das", "Rahul Mehra", "Rohan Gupta", "Sagar Joshi", "Tanmay Pandey")
 
 
@@ -95,6 +97,24 @@ def seed_extra(db_path=None):
             ):
                 cur.execute("INSERT INTO parent_messages (student_id, sender_role, sender_name, body, created_at) VALUES (?,?,?,?,?)",
                             (demo, role, who, body, ts(days)))
+
+        if not _first(cur, "SELECT 1 FROM inspection_visits"):
+            for kind, days, summary, result, fails in (
+                ("Fire", -12, "Annual fire safety inspection of all blocks.", "Conditional", (("Emergency exits unblocked", "Bicycles stacked at the Block B ground-floor exit."),)),
+                ("Health", -20, "Quarterly mess and water inspection.", "Pass", ()),
+                ("University", -5, "Records and registers review by the university office.", "Conditional",
+                 (("Visitor register maintained", "Three entries missing exit times."), ("Anti-ragging notices displayed", "Notice missing on the second floor."))),
+            ):
+                cur.execute("INSERT INTO inspection_visits (kind, inspector, visited_on, summary, result) VALUES (?,?,?,?,?)", ("%s" % kind, "inspector", d(days), summary, result))
+                vid = cur.lastrowid
+                failed = dict(fails)
+                for item in INSPECTION_ITEMS[kind]:
+                    cur.execute("INSERT INTO inspection_items (visit_id, item, outcome, remark) VALUES (?,?,?,?)",
+                                (vid, item, "Fail" if item in failed else "Pass", failed.get(item)))
+                    if item in failed:
+                        cur.execute("INSERT INTO corrective_actions (visit_id, description, due_on, status, warden_note, done_at) VALUES (?,?,?,?,?,?)",
+                                    (vid, f"{item}: {failed[item]}", d(days + 14), "Done" if kind == "Fire" else "Open",
+                                     "Cleared the exit and put up a no-parking sign." if kind == "Fire" else None, ts(days + 6) if kind == "Fire" else None))
 
         if not _first(cur, "SELECT 1 FROM guest_rooms"):
             for label, beds in (("G1", 2), ("G2", 2), ("G3", 4)):
