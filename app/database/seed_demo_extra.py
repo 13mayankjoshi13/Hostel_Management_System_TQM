@@ -135,7 +135,7 @@ def seed_extra(db_path=None):
             for area, title, details, sev, status, note, days in (
                 ("Finance", "Fee marked paid without receipt", "Fee 14 (Hostel fee) is marked paid with no receipt number.", "High", "Open", None, -3),
                 ("Stock", "Mess stock received without cost", "Rice received on the 5th has no cost recorded.", "Medium", "Open", None, -5),
-                ("Finance", "Late fines not followed up", "Three fines unpaid for over 30 days.", "Medium", "Closed", "Accountant sent reminders; two paid, one waived by the Dean.", -12),
+                ("Finance", "Late fines not followed up", "Three fines unpaid for over 30 days.", "Medium", "Closed", "Accountant sent reminders; two paid, one waived by the Head Warden.", -12),
                 ("Records", "Missing contact numbers", "Two residents have no contact number on file.", "Low", "Closed", "Numbers updated by the Warden.", -15),
             ):
                 cur.execute("INSERT INTO audit_findings (area, title, details, severity, status, raised_by, closing_note, closed_at, created_at) "
@@ -185,7 +185,7 @@ def seed_extra(db_path=None):
             ):
                 cur.execute("INSERT INTO escalations (kind, title, details, raised_by, status, decision_note, decided_by, decided_at, created_at) "
                             "VALUES (?,?,?,?,?,?,?,?,?)",
-                            (kind, title, details, "warden", status, note, "dean" if note else None, ts(days + 1) if note else None, ts(days)))
+                            (kind, title, details, "warden", status, note, "head_warden" if note else None, ts(days + 1) if note else None, ts(days)))
 
         if not _first(cur, "SELECT 1 FROM outings WHERE student_id = ?", (demo,)):
             g = cur.execute("SELECT name, phone FROM guardians WHERE student_id = ?", (demo,)).fetchone()
