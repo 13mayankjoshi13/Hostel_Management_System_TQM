@@ -51,7 +51,7 @@ class TestCounsellor(unittest.TestCase):
     def test_exclusive_to_counsellor(self):
         from app.services import counselling_service as c
         from app.utils.validation import ValidationError
-        for role in ("Warden", "Administrator", "Super Admin", "Staff", "Dean", "Student", "Parent"):
+        for role in ("Warden", "Administrator", "Super Admin", "Staff", "Head Warden", "Student", "Parent"):
             self._as(role, self.sid if role in ("Student", "Parent") else None)
             for fn in (c.list_sessions, c.open_count, c.trends):
                 with self.assertRaises(ValidationError):
