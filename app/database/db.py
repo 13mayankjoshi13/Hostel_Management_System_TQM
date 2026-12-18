@@ -923,6 +923,40 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS inspection_visits (
+            visit_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            kind TEXT NOT NULL CHECK (kind IN ('Fire','Health','University')),
+            inspector TEXT NOT NULL,
+            visited_on TEXT NOT NULL,
+            summary TEXT NOT NULL,
+            result TEXT NOT NULL CHECK (result IN ('Pass','Conditional','Fail')),
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS inspection_items (
+            item_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            visit_id INTEGER NOT NULL REFERENCES inspection_visits(visit_id),
+            item TEXT NOT NULL,
+            outcome TEXT NOT NULL CHECK (outcome IN ('Pass','Fail','NA')),
+            remark TEXT
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS corrective_actions (
+            action_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            visit_id INTEGER NOT NULL REFERENCES inspection_visits(visit_id),
+            description TEXT NOT NULL,
+            due_on TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Open' CHECK (status IN ('Open','Done','Verified','Reopened')),
+            warden_note TEXT,
+            done_at TEXT,
+            verify_note TEXT,
+            verified_at TEXT
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
