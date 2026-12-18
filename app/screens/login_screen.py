@@ -17,7 +17,7 @@ _PANEL_TEXT = {
     "Parent": ("Parent login", "Parents: see your child's fees, leave, outings, notices and attendance."),
     "Staff": ("Staff login", "Wardens and staff: sign in to manage your part of the hostel."),
     "Leadership": ("Leadership login", "Dean and other senior stakeholders: oversight, approvals and reviews."),
-    "Guest": ("Alumni and guest login", "Former residents and visiting guests: request a stay and keep your profile."),
+    "Guest": ("External login", "Alumni, visiting guests and inspectors from outside the hostel."),
     "Admin": ("Admin login", "Administrators: students, rooms, accounts and reports."),
     "Super Admin": ("Super Admin login", "Full control: settings, quality tools, audit and all accounts."),
 }
@@ -35,6 +35,7 @@ _QUICK_LOGINS = (
     ("Dean", "dean", "dean123", "Leadership"),
     ("Auditor", "auditor", "audit123", "Leadership"),
     ("Alumni", "alumni", "alumni123", "Guest"),
+    ("Inspector", "inspector", "inspect123", "Guest"),
     ("Counsellor", "counsellor", "counsel123", "Staff"),
     ("Mess Committee", "mess_committee", "committee123", "Student"),
     ("Admin", "hostel_admin", "admin123", "Admin"),
