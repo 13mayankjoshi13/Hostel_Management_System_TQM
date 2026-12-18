@@ -51,7 +51,7 @@ class TestGuest(unittest.TestCase):
     def test_exclusive(self):
         from app.services import guest_service as g
         from app.utils.validation import ValidationError
-        for role in ("Administrator", "Super Admin", "Staff", "Security Staff", "Dean", "Student", "Parent"):
+        for role in ("Administrator", "Super Admin", "Staff", "Security Staff", "Head Warden", "Student", "Parent"):
             self._as(role, self.sid if role in ("Student", "Parent") else None)
             for fn in (g.list_stays, g.pending_count, g.my_stays, g.my_profile):
                 with self.assertRaises(ValidationError):
