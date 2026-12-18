@@ -119,7 +119,7 @@ LOGIN_PANELS = {
     "Parent": ("Parent",),
     "Staff": ("Warden", "Staff", "Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Accountant", "Counsellor"),
     "Leadership": ("Dean", "Auditor"),
-    "Guest": ("Alumni",),
+    "Guest": ("Alumni", "Inspector"),
     "Admin": ("Administrator",),
     "Super Admin": ("Super Admin",),
 }
