@@ -1,4 +1,4 @@
-"""Dean: hostel-wide overview and staff review."""
+"""Head Warden: hostel-wide overview and staff review."""
 import tkinter as tk
 
 from app.services import dean_service
