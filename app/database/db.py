@@ -889,6 +889,40 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     """)
 
     cur.execute("""
+        CREATE TABLE IF NOT EXISTS guest_rooms (
+            guest_room_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            label TEXT NOT NULL UNIQUE,
+            beds INTEGER NOT NULL CHECK (beds BETWEEN 1 AND 6)
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS guest_profiles (
+            username TEXT PRIMARY KEY,
+            full_name TEXT NOT NULL,
+            batch_year INTEGER NOT NULL,
+            organisation TEXT,
+            phone TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS guest_stays (
+            stay_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL,
+            arrive_on TEXT NOT NULL,
+            nights INTEGER NOT NULL CHECK (nights BETWEEN 1 AND 7),
+            guests INTEGER NOT NULL CHECK (guests BETWEEN 1 AND 4),
+            purpose TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'Requested'
+                CHECK (status IN ('Requested','Approved','Declined','Cancelled','Checked In','Checked Out')),
+            guest_room_id INTEGER REFERENCES guest_rooms(guest_room_id),
+            note TEXT,
+            decided_by TEXT,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        )
+    """)
+
+    cur.execute("""
         CREATE TABLE IF NOT EXISTS app_settings (
             key TEXT PRIMARY KEY,
             value TEXT NOT NULL
