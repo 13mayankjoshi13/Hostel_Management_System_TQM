@@ -1,4 +1,4 @@
-"""Dean / Chief Warden: hostel-wide overview, staff review and decisions on matters the Warden escalates."""
+"""Head Warden / Chief Warden: hostel-wide overview, staff review and decisions on matters the Warden escalates."""
 from app.database.db import get_connection
 from app.utils import session
 from app.utils.logging_service import log_audit
@@ -31,7 +31,7 @@ def _text(value, label, minimum, maximum):
 
 
 def escalate(kind, title, details, case_id=None) -> int:
-    session.require_roles(("Warden",), "escalate to the Dean")
+    session.require_roles(("Warden",), "escalate to the Head Warden")
     if kind not in KINDS:
         raise ValidationError("Choose what kind of matter this is.")
     title, details = _text(title, "Title", 3, 80), _text(details, "Details", 5, 500)
@@ -40,7 +40,7 @@ def escalate(kind, title, details, case_id=None) -> int:
         cur = conn.execute("INSERT INTO escalations (kind, title, details, case_id, raised_by) VALUES (?, ?, ?, ?, ?)",
                            (kind, title, details, case_id, session.get_user()))
         conn.commit()
-        log_audit("Escalation", "Create", str(cur.lastrowid), "Success", f"Escalated to the Dean: {title}.")
+        log_audit("Escalation", "Create", str(cur.lastrowid), "Success", f"Escalated to the Head Warden: {title}.")
         return cur.lastrowid
     finally:
         conn.close()
