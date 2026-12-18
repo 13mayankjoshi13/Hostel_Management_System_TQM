@@ -206,7 +206,7 @@ ROLE_SCREENS = {
     "Auditor": ["AuditChecks", "AuditFindings"] + _COMMON,
     "Mess Committee": ["MenuPolls", "MealComments", "CommitteeMeetings"] + _COMMON,
     "Counsellor": ["Counselling", "WellbeingTrends"] + _COMMON,
-    "Dean": ["DeanHome", "DeanEscalations"] + _COMMON,
+    "Head Warden": ["DeanHome", "DeanEscalations"] + _COMMON,
     "Accountant": ["Dashboard", "Fees", "Fines", "Dues", "Deposits"] + _COMMON,
     "Super Admin": ["Dashboard", "Users", "Security", "Backup", "Bugs"] + _COMMON,
 }
@@ -224,7 +224,7 @@ def _allowed_screens(role: str) -> list:
 def _home_screen(role: str) -> str:
     if role in session.SPECIALIST_ROLES:
         return "Duty"
-    return {"Student": "StudentHome", "Parent": "ParentHome", "Dean": "DeanHome", "Counsellor": "Counselling", "Mess Committee": "MenuPolls", "Auditor": "AuditChecks", "Alumni": "AlumniStays", "Inspector": "InspectionVisits"}.get(role, "Dashboard")
+    return {"Student": "StudentHome", "Parent": "ParentHome", "Head Warden": "DeanHome", "Counsellor": "Counselling", "Mess Committee": "MenuPolls", "Auditor": "AuditChecks", "Alumni": "AlumniStays", "Inspector": "InspectionVisits"}.get(role, "Dashboard")
 
 
 class NavItem(tk.Canvas):
@@ -586,7 +586,7 @@ class MainWindow(tk.Tk):
                 counts["CommitteeMeetings"] = committee_service.upcoming_count()
             if user["role"] == "Counsellor":
                 counts["Counselling"] = counselling_service.open_count()
-            if user["role"] == "Dean":
+            if user["role"] == "Head Warden":
                 counts["DeanEscalations"] = dean_service.open_count()
             if user["role"] == "Security Staff":
                 counts["PassCheck"] = outing_service.security_summary()["out_now"]
