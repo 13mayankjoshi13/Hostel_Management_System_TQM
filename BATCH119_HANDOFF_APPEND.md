@@ -6,3 +6,6 @@
 - seed_demo_extra imports inspector_service for the checklists.
 - All six requested stakeholder roles (Dean, Counsellor, Mess Committee, Auditor, Alumni, Inspector) are done. Not chosen earlier: Vendor / Supplier, Local Guardian.
 - Tests: 474 OK.
+
+## Rename: Dean is now Head Warden
+- Role string "Dean" became "Head Warden" (session.DEAN_ROLES keeps its constant name; dean_service and the Dean* screen keys are unchanged internally). db.py updates users.role on startup. Quick login head_warden / headwarden123.
