@@ -96,6 +96,21 @@ def seed_extra(db_path=None):
                 cur.execute("INSERT INTO parent_messages (student_id, sender_role, sender_name, body, created_at) VALUES (?,?,?,?,?)",
                             (demo, role, who, body, ts(days)))
 
+        if not _first(cur, "SELECT 1 FROM guest_rooms"):
+            for label, beds in (("G1", 2), ("G2", 2), ("G3", 4)):
+                cur.execute("INSERT INTO guest_rooms (label, beds) VALUES (?, ?)", (label, beds))
+            cur.execute("INSERT OR IGNORE INTO guest_profiles (username, full_name, batch_year, organisation, phone) VALUES (?,?,?,?,?)",
+                        ("alumni", "Rohit Sharma", 2019, "Infosys, Pune", "9876500011"))
+            g1 = _first(cur, "SELECT guest_room_id FROM guest_rooms WHERE label = 'G1'")
+            for arrive, nights, guests, purpose, status, g_room, note in (
+                (d(-20), 2, 1, "Attending the annual alumni meet", "Checked Out", g1, None),
+                (d(6), 2, 2, "Campus visit with family before relocation", "Approved", g1, None),
+                (d(20), 3, 1, "Guest lecture for juniors and a night stay", "Requested", None, None),
+                (d(-40), 1, 1, "Short visit", "Declined", None, "Guest rooms were full for that weekend."),
+            ):
+                cur.execute("INSERT INTO guest_stays (username, arrive_on, nights, guests, purpose, status, guest_room_id, note, decided_by) "
+                            "VALUES (?,?,?,?,?,?,?,?,?)", ("alumni", arrive, nights, guests, purpose, status, g_room, note, "warden" if status != "Requested" else None))
+
         if not _first(cur, "SELECT 1 FROM audit_findings"):
             for area, title, details, sev, status, note, days in (
                 ("Finance", "Fee marked paid without receipt", "Fee 14 (Hostel fee) is marked paid with no receipt number.", "High", "Open", None, -3),
