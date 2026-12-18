@@ -1,4 +1,4 @@
-"""Batch 114: Dean / Chief Warden."""
+"""Batch 114: Head Warden / Chief Warden."""
 import os
 import tempfile
 import tkinter as tk
@@ -46,7 +46,7 @@ class TestDean(unittest.TestCase):
 
     def _as(self, role, sid=None):
         from app.utils import session
-        session.set_session("u" if role != "Dean" else "dean", role, sid)
+        session.set_session("u" if role != "Head Warden" else "head_warden", role, sid)
 
     def test_exclusive_to_dean(self):
         from app.services import dean_service
@@ -62,13 +62,13 @@ class TestDean(unittest.TestCase):
     def test_screens_not_shared(self):
         from app.screens.main_window import ROLE_SCREENS
         for key in ("DeanHome", "DeanEscalations"):
-            self.assertEqual([r for r, k in ROLE_SCREENS.items() if key in k], ["Dean"])
-        self.assertEqual(ROLE_SCREENS["Dean"][:2], ["DeanHome", "DeanEscalations"])
+            self.assertEqual([r for r, k in ROLE_SCREENS.items() if key in k], ["Head Warden"])
+        self.assertEqual(ROLE_SCREENS["Head Warden"][:2], ["DeanHome", "DeanEscalations"])
 
     def test_escalate_and_decide(self):
         from app.services import dean_service
         from app.utils.validation import ValidationError
-        self._as("Dean")
+        self._as("Head Warden")
         before = dean_service.open_count()
         self.assertGreaterEqual(before, 2)
         o = dean_service.overview()
@@ -77,7 +77,7 @@ class TestDean(unittest.TestCase):
             dean_service.escalate("Other", "Title", "Details here")
         self._as("Warden")
         eid = dean_service.escalate("Policy exception", "Late gate pass", "Allow gate until 11 pm for the fest.")
-        self._as("Dean")
+        self._as("Head Warden")
         with self.assertRaises(ValidationError):
             dean_service.decide(eid, "Approve", "")
         with self.assertRaises(ValidationError):
@@ -90,14 +90,14 @@ class TestDean(unittest.TestCase):
     def test_login_and_screens(self):
         from app.services import auth_service
         from app.screens.login_screen import _QUICK_LOGINS
-        self.assertIn(("Dean", "dean", "dean123", "Leadership"), _QUICK_LOGINS)
-        user = auth_service.authenticate("dean", "dean123", "Leadership")
-        self.assertEqual(user["role"], "Dean")
-        self.assertEqual(auth_service.panel_for_role("Dean"), "Leadership")
+        self.assertIn(("Head Warden", "head_warden", "headwarden123", "Leadership"), _QUICK_LOGINS)
+        user = auth_service.authenticate("head_warden", "headwarden123", "Leadership")
+        self.assertEqual(user["role"], "Head Warden")
+        self.assertEqual(auth_service.panel_for_role("Head Warden"), "Leadership")
 
     def test_ui_opens(self):
         from app.screens.main_window import MainWindow
-        self._as("Dean")
+        self._as("Head Warden")
         win = MainWindow(show_splash=False)
         errors = []
         win.report_callback_exception = lambda *a: errors.append(a)
