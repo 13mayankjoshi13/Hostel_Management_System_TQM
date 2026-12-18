@@ -51,7 +51,7 @@ class TestAuditor(unittest.TestCase):
     def test_exclusive(self):
         from app.services import audit_findings_service as a
         from app.utils.validation import ValidationError
-        for role in ("Warden", "Administrator", "Super Admin", "Accountant", "Dean", "Student", "Parent"):
+        for role in ("Warden", "Administrator", "Super Admin", "Accountant", "Head Warden", "Student", "Parent"):
             self._as(role, self.sid if role in ("Student", "Parent") else None)
             for fn in (a.run_checks, a.check_summary, a.list_findings, a.open_count):
                 with self.assertRaises(ValidationError):
