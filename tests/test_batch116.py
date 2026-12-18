@@ -51,7 +51,7 @@ class TestCommittee(unittest.TestCase):
     def test_exclusive(self):
         from app.services import committee_service as c
         from app.utils.validation import ValidationError
-        for role in ("Warden", "Administrator", "Super Admin", "Staff", "Mess Staff", "Dean", "Counsellor", "Student", "Parent"):
+        for role in ("Warden", "Administrator", "Super Admin", "Staff", "Mess Staff", "Head Warden", "Counsellor", "Student", "Parent"):
             self._as(role, self.sid if role in ("Student", "Parent") else None)
             for fn in (c.list_polls, c.list_meetings, c.meal_comments, c.open_poll_count, c.upcoming_count):
                 with self.assertRaises(ValidationError):
