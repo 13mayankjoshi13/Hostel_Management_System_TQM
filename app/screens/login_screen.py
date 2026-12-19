@@ -16,8 +16,12 @@ _PANEL_TEXT = {
     "Student": ("Student login", "Sign in to see your room, fines, leave and complaints."),
     "Parent": ("Parent login", "Parents: see your child's fees, leave, outings, notices and attendance."),
     "Staff": ("Staff login", "Wardens and staff: sign in to manage your part of the hostel."),
-    "Leadership": ("Leadership login", "Head Warden and other senior stakeholders: oversight, approvals and reviews."),
-    "Guest": ("External login", "Alumni, visiting guests and inspectors from outside the hostel."),
+    "Head Warden": ("Head Warden login", "Oversight of the whole hostel: overview, escalations from the Warden and decisions."),
+    "Counsellor": ("Counsellor login", "Private counselling sessions, referrals and anonymous wellbeing trends."),
+    "Mess Committee": ("Mess Committee login", "Student representatives: menu polls, meal comments and committee meetings."),
+    "Auditor": ("Auditor login", "Internal compliance: read-only checks on fees, stock and records, and the findings register."),
+    "Alumni": ("Alumni login", "Former residents and visiting guests: your profile and guest-room stays."),
+    "Inspector": ("Inspector login", "Fire, Health and University inspectors: record visits and verify follow-ups."),
     "Admin": ("Admin login", "Administrators: students, rooms, accounts and reports."),
     "Super Admin": ("Super Admin login", "Full control: settings, quality tools, audit and all accounts."),
 }
@@ -32,15 +36,20 @@ _QUICK_LOGINS = (
     ("Maintenance", "maintenance_staff", "maint123", "Staff"),
     ("Housekeeping", "housekeeping_staff", "house123", "Staff"),
     ("Accountant", "accountant", "account123", "Staff"),
-    ("Head Warden", "head_warden", "headwarden123", "Leadership"),
-    ("Auditor", "auditor", "audit123", "Leadership"),
-    ("Alumni", "alumni", "alumni123", "Guest"),
-    ("Inspector", "inspector", "inspect123", "Guest"),
-    ("Counsellor", "counsellor", "counsel123", "Staff"),
-    ("Mess Committee", "mess_committee", "committee123", "Student"),
+    ("Head Warden", "head_warden", "headwarden123", "Head Warden"),
+    ("Counsellor", "counsellor", "counsel123", "Counsellor"),
+    ("Mess Committee", "mess_committee", "committee123", "Mess Committee"),
+    ("Auditor", "auditor", "audit123", "Auditor"),
+    ("Alumni", "alumni", "alumni123", "Alumni"),
+    ("Inspector", "inspector", "inspect123", "Inspector"),
     ("Admin", "hostel_admin", "admin123", "Admin"),
     ("Super Admin", "superadmin", "admin123", "Super Admin"),
 )
+
+CORE_PANELS = ("Student", "Parent", "Staff", "Admin", "Super Admin")
+INTERNAL_PANELS = ("Head Warden", "Counsellor", "Mess Committee", "Auditor")
+EXTERNAL_PANELS = ("Alumni", "Inspector")
+_DEMO = {panel: (label, user, pwd) for label, user, pwd, panel in _QUICK_LOGINS if panel in INTERNAL_PANELS + EXTERNAL_PANELS}
 
 
 class LoginScreen(tk.Toplevel):
@@ -54,7 +63,7 @@ class LoginScreen(tk.Toplevel):
         self.resizable(False, False)
         self.protocol("WM_DELETE_WINDOW", self.on_close_request)
 
-        width, height = 860, 700
+        width, height = 860, 780
         self.update_idletasks()
         x = (self.winfo_screenwidth() - width) // 2
         y = (self.winfo_screenheight() - height) // 2
@@ -76,14 +85,19 @@ class LoginScreen(tk.Toplevel):
         wrapper.pack(side="left", fill="both", expand=True, padx=40, pady=32)
 
         self.panel = "Student"
-        tabs = tk.Frame(wrapper, bg=COLORS["surface"])
-        tabs.pack(fill="x", pady=(0, 12))
         self._tab_labels = {}
-        for name in _PANEL_TEXT:
-            tab = tk.Label(tabs, text=name, font=fonts["label"], cursor="hand2", padx=9, pady=6)
-            tab.pack(side="left", padx=(0, 6))
-            tab.bind("<Button-1>", lambda e, n=name: self.select_panel(n))
-            self._tab_labels[name] = tab
+        for group, names in (("", CORE_PANELS), ("Internal", INTERNAL_PANELS), ("External", EXTERNAL_PANELS)):
+            row = tk.Frame(wrapper, bg=COLORS["surface"])
+            row.pack(fill="x", pady=(0, 4))
+            if group:
+                tk.Label(row, text=group, bg=COLORS["surface"], fg=COLORS["text_tertiary"], font=fonts["label"], width=8,
+                         anchor="w").pack(side="left")
+            for name in names:
+                tab = tk.Label(row, text=name, font=fonts["label"], cursor="hand2", padx=9, pady=5)
+                tab.pack(side="left", padx=(0, 6))
+                tab.bind("<Button-1>", lambda e, n=name: self.select_panel(n))
+                self._tab_labels[name] = tab
+        tk.Frame(wrapper, bg=COLORS["surface"], height=8).pack()
 
         self.title_label = tk.Label(wrapper, text="", bg=COLORS["surface"], fg=COLORS["text_primary"],
                                      font=fonts["header"])
@@ -92,12 +106,19 @@ class LoginScreen(tk.Toplevel):
                                          font=fonts["subheader"], wraplength=380, justify="left")
         self.subtitle_label.pack(anchor="w", pady=(2, 10))
 
-        quick = tk.Frame(wrapper, bg=COLORS["accent_soft"], padx=10, pady=8,
+        self.demo_box = tk.Frame(wrapper, bg=COLORS["accent_soft"], padx=10, pady=10,
+                                 highlightthickness=1, highlightbackground=COLORS["accent"])
+        self.demo_button = ttk.Button(self.demo_box, style="Primary.TButton")
+        self.demo_button.pack(fill="x")
+        self.demo_hint = tk.Label(self.demo_box, bg=COLORS["accent_soft"], fg=COLORS["text_secondary"], font=fonts["label"])
+        self.demo_hint.pack(anchor="w", pady=(6, 0))
+
+        self.quick = quick = tk.Frame(wrapper, bg=COLORS["accent_soft"], padx=10, pady=8,
                          highlightthickness=1, highlightbackground=COLORS["accent"])
         quick.pack(fill="x", pady=(0, 12))
         tk.Label(quick, text="Demo accounts: one-click login", bg=COLORS["accent_soft"], fg=COLORS["accent"],
                  font=fonts["label"]).grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 6))
-        for i, (label, user, pwd, panel) in enumerate(_QUICK_LOGINS):
+        for i, (label, user, pwd, panel) in enumerate([q for q in _QUICK_LOGINS if q[3] not in _DEMO]):
             ttk.Button(quick, text=label, command=lambda u=user, w=pwd, n=panel: self.quick_login(u, w, n)
                        ).grid(row=1 + i // 4, column=i % 4, sticky="ew", padx=2, pady=2)
         for col in range(4):
@@ -152,6 +173,13 @@ class LoginScreen(tk.Toplevel):
             active = tab_name == name
             tab.configure(bg=COLORS["accent"] if active else COLORS["background"],
                           fg="#FFFFFF" if active else COLORS["text_secondary"])
+        self.demo_box.pack_forget()
+        if name in _DEMO:
+            label, user, pwd = _DEMO[name]
+            self.demo_button.configure(text=f"One-click demo login: {label}",
+                                       command=lambda: self.quick_login(user, pwd, name))
+            self.demo_hint.configure(text=f"Demo account  {user} / {pwd}")
+            self.demo_box.pack(fill="x", pady=(0, 12), before=self.quick)
         self.signup_label.pack_forget()
         self.hint_label.pack_forget()
         if name == "Student":
