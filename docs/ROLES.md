@@ -239,3 +239,7 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 ## Rename: Dean is now Head Warden
 - The Batch 114 role "Dean" is called "Head Warden" everywhere users see it. Existing accounts with the old role are moved to Head Warden when the database opens.
 - Demo login is now head_warden / headwarden123 (an older database keeps its existing dean account and password, now with the Head Warden role).
+
+## Batch 120: separate login panel for every stakeholder
+- Head Warden, Counsellor, Mess Committee, Auditor, Alumni and Inspector each have their own tab on the login screen, grouped under Internal and External. The old Leadership and Guest tabs are gone, and Counsellor and Mess Committee no longer sit under Staff and Student.
+- Selecting a stakeholder tab shows a "One-click demo login" button that signs in with the seeded account and opens that role's home screen. Logging in on the wrong tab is refused.
