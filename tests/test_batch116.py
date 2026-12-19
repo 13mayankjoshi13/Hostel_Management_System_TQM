@@ -106,7 +106,7 @@ class TestCommittee(unittest.TestCase):
     def test_login_and_ui(self):
         from app.services import auth_service
         from app.screens.main_window import MainWindow
-        self.assertEqual(auth_service.authenticate("mess_committee", "committee123", "Student")["role"], "Mess Committee")
+        self.assertEqual(auth_service.authenticate("mess_committee", "committee123", "Mess Committee")["role"], "Mess Committee")
         self._as("Mess Committee")
         win = MainWindow(show_splash=False)
         errors = []
