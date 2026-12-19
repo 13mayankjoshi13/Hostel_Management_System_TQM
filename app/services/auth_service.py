@@ -115,11 +115,15 @@ def create_user(username: str, password: str, role: str, student_id: int = None,
 MAX_PARENT_ACCOUNTS = 2
 
 LOGIN_PANELS = {
-    "Student": ("Student", "Mess Committee"),
+    "Student": ("Student",),
     "Parent": ("Parent",),
-    "Staff": ("Warden", "Staff", "Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Accountant", "Counsellor"),
-    "Leadership": ("Head Warden", "Auditor"),
-    "Guest": ("Alumni", "Inspector"),
+    "Staff": ("Warden", "Staff", "Mess Staff", "Maintenance Staff", "Security Staff", "Housekeeping Staff", "Accountant"),
+    "Head Warden": ("Head Warden",),
+    "Counsellor": ("Counsellor",),
+    "Mess Committee": ("Mess Committee",),
+    "Auditor": ("Auditor",),
+    "Alumni": ("Alumni",),
+    "Inspector": ("Inspector",),
     "Admin": ("Administrator",),
     "Super Admin": ("Super Admin",),
 }
