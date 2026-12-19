@@ -116,7 +116,7 @@ class TestGuest(unittest.TestCase):
     def test_login_and_ui(self):
         from app.services import auth_service
         from app.screens.main_window import MainWindow
-        self.assertEqual(auth_service.authenticate("alumni", "alumni123", "Guest")["role"], "Alumni")
+        self.assertEqual(auth_service.authenticate("alumni", "alumni123", "Alumni")["role"], "Alumni")
         self._as("Alumni")
         win = MainWindow(show_splash=False)
         errors = []
