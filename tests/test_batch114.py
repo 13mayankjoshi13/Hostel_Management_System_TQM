@@ -90,10 +90,10 @@ class TestDean(unittest.TestCase):
     def test_login_and_screens(self):
         from app.services import auth_service
         from app.screens.login_screen import _QUICK_LOGINS
-        self.assertIn(("Head Warden", "head_warden", "headwarden123", "Leadership"), _QUICK_LOGINS)
-        user = auth_service.authenticate("head_warden", "headwarden123", "Leadership")
+        self.assertIn(("Head Warden", "head_warden", "headwarden123", "Head Warden"), _QUICK_LOGINS)
+        user = auth_service.authenticate("head_warden", "headwarden123", "Head Warden")
         self.assertEqual(user["role"], "Head Warden")
-        self.assertEqual(auth_service.panel_for_role("Head Warden"), "Leadership")
+        self.assertEqual(auth_service.panel_for_role("Head Warden"), "Head Warden")
 
     def test_ui_opens(self):
         from app.screens.main_window import MainWindow
