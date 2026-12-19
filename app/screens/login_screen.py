@@ -49,7 +49,9 @@ _QUICK_LOGINS = (
 CORE_PANELS = ("Student", "Parent", "Staff", "Admin", "Super Admin")
 INTERNAL_PANELS = ("Head Warden", "Counsellor", "Mess Committee", "Auditor")
 EXTERNAL_PANELS = ("Alumni", "Inspector")
-_DEMO = {panel: (label, user, pwd) for label, user, pwd, panel in _QUICK_LOGINS if panel in INTERNAL_PANELS + EXTERNAL_PANELS}
+_DEMO = {}
+for _label, _user, _pwd, _panel in _QUICK_LOGINS:
+    _DEMO.setdefault(_panel, []).append((_label, _user, _pwd))
 
 
 class LoginScreen(tk.Toplevel):
@@ -63,7 +65,7 @@ class LoginScreen(tk.Toplevel):
         self.resizable(False, False)
         self.protocol("WM_DELETE_WINDOW", self.on_close_request)
 
-        width, height = 860, 780
+        width, height = 860, 700
         self.update_idletasks()
         x = (self.winfo_screenwidth() - width) // 2
         y = (self.winfo_screenheight() - height) // 2
@@ -108,27 +110,15 @@ class LoginScreen(tk.Toplevel):
 
         self.demo_box = tk.Frame(wrapper, bg=COLORS["accent_soft"], padx=10, pady=10,
                                  highlightthickness=1, highlightbackground=COLORS["accent"])
-        self.demo_button = ttk.Button(self.demo_box, style="Primary.TButton")
-        self.demo_button.pack(fill="x")
+        self.demo_buttons = []
         self.demo_hint = tk.Label(self.demo_box, bg=COLORS["accent_soft"], fg=COLORS["text_secondary"], font=fonts["label"])
-        self.demo_hint.pack(anchor="w", pady=(6, 0))
-
-        self.quick = quick = tk.Frame(wrapper, bg=COLORS["accent_soft"], padx=10, pady=8,
-                         highlightthickness=1, highlightbackground=COLORS["accent"])
-        quick.pack(fill="x", pady=(0, 12))
-        tk.Label(quick, text="Demo accounts: one-click login", bg=COLORS["accent_soft"], fg=COLORS["accent"],
-                 font=fonts["label"]).grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 6))
-        for i, (label, user, pwd, panel) in enumerate([q for q in _QUICK_LOGINS if q[3] not in _DEMO]):
-            ttk.Button(quick, text=label, command=lambda u=user, w=pwd, n=panel: self.quick_login(u, w, n)
-                       ).grid(row=1 + i // 4, column=i % 4, sticky="ew", padx=2, pady=2)
-        for col in range(4):
-            quick.columnconfigure(col, weight=1)
 
         self.username_var = tk.StringVar()
         self.password_var = tk.StringVar()
 
-        tk.Label(wrapper, text="Username", bg=COLORS["surface"], fg=COLORS["text_secondary"],
-                  font=fonts["label"]).pack(anchor="w")
+        self.username_label = tk.Label(wrapper, text="Username", bg=COLORS["surface"], fg=COLORS["text_secondary"],
+                                       font=fonts["label"])
+        self.username_label.pack(anchor="w")
         username_entry = ttk.Entry(wrapper, textvariable=self.username_var)
         username_entry.pack(fill="x", pady=(2, 10))
 
@@ -173,13 +163,7 @@ class LoginScreen(tk.Toplevel):
             active = tab_name == name
             tab.configure(bg=COLORS["accent"] if active else COLORS["background"],
                           fg="#FFFFFF" if active else COLORS["text_secondary"])
-        self.demo_box.pack_forget()
-        if name in _DEMO:
-            label, user, pwd = _DEMO[name]
-            self.demo_button.configure(text=f"One-click demo login: {label}",
-                                       command=lambda: self.quick_login(user, pwd, name))
-            self.demo_hint.configure(text=f"Demo account  {user} / {pwd}")
-            self.demo_box.pack(fill="x", pady=(0, 12), before=self.quick)
+        self._show_demo(name)
         self.signup_label.pack_forget()
         self.hint_label.pack_forget()
         if name == "Student":
@@ -188,6 +172,35 @@ class LoginScreen(tk.Toplevel):
             self.hint_label.pack(anchor="w", pady=(10, 0))
         self.error_label.configure(text="")
         self.password_var.set("")
+
+    def _show_demo(self, name):
+        for child in self.demo_box.winfo_children():
+            child.pack_forget()
+            child.grid_forget()
+        for button in self.demo_buttons:
+            button.destroy()
+        self.demo_buttons = []
+        accounts = _DEMO.get(name, [])
+        self.demo_box.pack_forget()
+        if not accounts:
+            return
+        if len(accounts) == 1:
+            label, user, pwd = accounts[0]
+            button = ttk.Button(self.demo_box, text=f"One-click demo login: {label}", style="Primary.TButton",
+                                command=lambda: self.quick_login(user, pwd, name))
+            button.pack(fill="x")
+            self.demo_buttons.append(button)
+            self.demo_hint.configure(text=f"Demo account  {user} / {pwd}")
+        else:
+            for i, (label, user, pwd) in enumerate(accounts):
+                button = ttk.Button(self.demo_box, text=label, command=lambda u=user, w=pwd: self.quick_login(u, w, name))
+                button.grid(row=i // 4, column=i % 4, sticky="ew", padx=2, pady=2)
+                self.demo_buttons.append(button)
+            for col in range(4):
+                self.demo_box.columnconfigure(col, weight=1)
+            self.demo_hint.configure(text="One-click demo login: pick a role to sign in with its demo account.")
+        self.demo_hint.grid(row=10, column=0, columnspan=4, sticky="w", pady=(6, 0)) if len(accounts) > 1 else self.demo_hint.pack(anchor="w", pady=(6, 0))
+        self.demo_box.pack(fill="x", pady=(0, 12), before=self.username_label)
 
     def on_close_request(self):
         """Closing the log-in window with the X button quits the application (it cannot run without a login)."""
