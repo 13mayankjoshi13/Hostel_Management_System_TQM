@@ -243,3 +243,6 @@ Shared on purpose: Settings (own appearance and password), Dashboard / My Duty /
 ## Batch 120: separate login panel for every stakeholder
 - Head Warden, Counsellor, Mess Committee, Auditor, Alumni and Inspector each have their own tab on the login screen, grouped under Internal and External. The old Leadership and Guest tabs are gone, and Counsellor and Mess Committee no longer sit under Staff and Student.
 - Selecting a stakeholder tab shows a "One-click demo login" button that signs in with the seeded account and opens that role's home screen. Logging in on the wrong tab is refused.
+
+## Batch 121: demo accounts inside each login panel
+- The shared "Demo accounts" grid under the login form is gone. Each tab now shows only its own one-click demo login: a single button for Student, Parent, Admin, Super Admin and each stakeholder, and one button per role (Warden, Staff, Security, Mess, Maintenance, Housekeeping, Accountant) on the Staff tab.
