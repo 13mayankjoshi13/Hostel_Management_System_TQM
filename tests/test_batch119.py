@@ -134,7 +134,7 @@ class TestInspector(unittest.TestCase):
     def test_login_and_ui(self):
         from app.services import auth_service
         from app.screens.main_window import MainWindow
-        self.assertEqual(auth_service.authenticate("inspector", "inspect123", "Guest")["role"], "Inspector")
+        self.assertEqual(auth_service.authenticate("inspector", "inspect123", "Inspector")["role"], "Inspector")
         self._as("Inspector")
         win = MainWindow(show_splash=False)
         errors = []
