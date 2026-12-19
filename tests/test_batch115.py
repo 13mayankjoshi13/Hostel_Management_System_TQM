@@ -96,7 +96,7 @@ class TestCounsellor(unittest.TestCase):
     def test_login_and_ui(self):
         from app.services import auth_service
         from app.screens.main_window import MainWindow
-        user = auth_service.authenticate("counsellor", "counsel123", "Staff")
+        user = auth_service.authenticate("counsellor", "counsel123", "Counsellor")
         self.assertEqual(user["role"], "Counsellor")
         self._as("Counsellor")
         win = MainWindow(show_splash=False)
